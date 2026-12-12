@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Ascendant</title>
+<meta name="description" content="The Ascendant, a short story by Lucas Quevedo. Ride the Lift while you read.">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- narrator fonts + sketchbook hand lettering; system fallbacks below keep it readable offline -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Nunito:ital,wght@0,400;0,600;1,400&family=Special+Elite&family=Caveat:wght@500;700&family=Architects+Daughter&display=swap">
+<style>
+@property --text   { syntax: '<color>'; inherits: true; initial-value: #e4e6ea; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #c7d2de; }
+@property --alt    { syntax: '<color>'; inherits: true; initial-value: #d9b45c; }
+@property --muted  { syntax: '<color>'; inherits: true; initial-value: #8a909a; }
+
+:root {
+  --rook: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --vela: "Nunito", "Segoe UI", system-ui, sans-serif;
+  --choir: "Special Elite", "Courier New", Courier, monospace;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --hand: "Caveat", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  --draft: "Architects Daughter", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  --card: #f2ecdf; --graphite: #2b2a27;
+  --pencil: color-mix(in srgb, var(--accent) 62%, #1a1a1a); /* deck colour, dark enough to read on the index card */
+  --fade: 1.5s;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-color: var(--muted) transparent; }
+::selection { background: var(--alt); color: #111; }
+body {
+  margin: 0; background: #0a0a0c; color: var(--text);
+  font-family: var(--rook); font-size: clamp(1.04rem, .96rem + .35vw, 1.18rem); line-height: 1.74;
+  transition: --text var(--fade) ease, --accent var(--fade) ease, --alt var(--fade) ease, --muted var(--fade) ease;
+}
+/* each deck is a different sheet: paper tone, pencil, coloured pencil */
+body[data-theme="9"]    { --text: #eadfd6; --accent: #e5573f; --alt: #f0a24a; --muted: #9a7f74; }
+body[data-theme="8"]    { --text: #dde8d6; --accent: #86cf7b; --alt: #cfd977; --muted: #7f9a7b; }
+body[data-theme="6"]    { --text: #26292e; --accent: #2c5fb4; --alt: #c8433a; --muted: #6c7480; }
+body[data-theme="3"]    { --text: #f3e4cb; --accent: #eaa93a; --alt: #e07a86; --muted: #b39573; }
+body[data-theme="2"]    { --text: #e1ece2; --accent: #93d2a6; --alt: #e3c67b; --muted: #86a08f; }
+body[data-theme="1"]    { --text: #e4e6ea; --accent: #c7d2de; --alt: #d9b45c; --muted: #8a909a; }
+body[data-theme="core"] { --text: #d4d4d4; --accent: #efefef; --alt: #c24a45; --muted: #7a7a7a; }
+
+/* ---------- paper layers (crossfade) ---------- */
+.bg { position: fixed; inset: 0; z-index: -3; pointer-events: none; }
+.bg > div { position: absolute; inset: 0; opacity: 0; transition: opacity var(--fade) ease; overflow: hidden; }
+.bg > div.on { opacity: 1; }
+.bg > div::before, .bg > div::after { content: ""; position: absolute; inset: 0; }
+/* Deck 9: charcoal paper, red pencil hatching in the corner, a red wash for the warning light */
+.bg-9 { background: #1b1614; }
+.bg-9::before { background: repeating-linear-gradient(-38deg, rgba(229,87,63,.16) 0 1px, transparent 1px 9px);
+  -webkit-mask-image: radial-gradient(70% 60% at 100% 100%, #000, transparent 70%); mask-image: radial-gradient(70% 60% at 100% 100%, #000, transparent 70%); }
+.bg-9::after { background: radial-gradient(55% 40% at 88% 4%, rgba(229,70,50,.26), transparent 70%); filter: blur(18px); animation: flicker 7s infinite; }
+/* Deck 8: green toned paper, blooming humid wash */
+.bg-8 { background: #141d17; }
+.bg-8::before { background: radial-gradient(45% 35% at 22% 28%, rgba(134,207,123,.2), transparent 70%), radial-gradient(50% 40% at 80% 80%, rgba(207,217,119,.13), transparent 70%); filter: blur(30px); }
+/* Deck 6: white sketch paper with blue graph grid */
+.bg-6 { background: #fbfaf5; }
+.bg-6::before { background-image:
+  linear-gradient(rgba(44,95,180,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(44,95,180,.14) 1px, transparent 1px),
+  linear-gradient(rgba(44,95,180,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(44,95,180,.06) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+/* Deck 3: kraft paper with a watercolour "fake sunrise" */
+.bg-3 { background: #2a1d14; }
+.bg-3::before { background: radial-gradient(80% 45% at 50% 108%, rgba(234,169,58,.5), rgba(224,122,134,.22) 55%, transparent 80%); filter: blur(24px); }
+/* Deck 2: sage paper, soft wash */
+.bg-2 { background: #16221d; }
+.bg-2::before { background: radial-gradient(60% 45% at 50% 0%, rgba(147,210,166,.16), transparent 70%); filter: blur(20px); }
+/* Deck 1 and the Core: black paper */
+.bg-1, .bg-core { background: #0a0a0c; }
+.bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#noise { opacity: .07; image-rendering: pixelated; }
+/* pencil-outline leaves drifting down Deck 2 */
+.leaf { position: absolute; top: -40px; width: 18px; height: 18px; background: #93d2a6; opacity: .5; animation: fall linear infinite;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 20C4 10 10 4 20 4c0 10-6 16-16 16z'/%3E%3Cpath d='M4 20L15 9M9 15h-3M12 12V9'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M4 20C4 10 10 4 20 4c0 10-6 16-16 16z'/%3E%3Cpath d='M4 20L15 9M9 15h-3M12 12V9'/%3E%3C/svg%3E") center/contain no-repeat; }
+@keyframes fall {
+  0%   { transform: translate(0, -40px) rotate(0deg); }
+  50%  { transform: translate(60px, 55vh) rotate(160deg); }
+  100% { transform: translate(-30px, 110vh) rotate(320deg); }
+}
+@keyframes flicker { 0%, 41%, 43%, 77%, 78.5%, 100% { opacity: 1; } 42% { opacity: .5; } 78% { opacity: .7; } }
+
+/* paper grain over everything (static) */
+.grain { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .5; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* overlays for events */
+.veil { position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0; transition: opacity 1.6s ease; }
+#gray { background: rgba(128,128,128,.55); -webkit-backdrop-filter: grayscale(1); backdrop-filter: grayscale(1); }
+body.grayed #gray { opacity: 1; transition-duration: .25s; }
+main, .lift, .end-wrap { transition: opacity 2s ease; }
+body.blackout main, body.blackout .lift { opacity: 0; transition-duration: .2s; }
+body.blackout .bg > div:not(.bg-1) { opacity: 0 !important; }
+body.blackout .bg-1 { opacity: 1 !important; }
+
+/* ---------- hand-drawn boxes ----------
+   the stroke lives on a pseudo-element run through the #rough filter, so the text itself stays crisp;
+   border + outline give two slightly different pencil passes */
+.sk { position: relative; }
+.sk::before, .sys::before, .log::before, #hud::before, .lift::before, #board::before, #mute::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border: 1.6px solid currentColor;
+  outline: 1px solid currentColor; outline-offset: 2px; filter: url(#rough); opacity: .85; border-radius: 3px 2px 4px 2px; }
+
+/* ---------- intro: the sketchbook cover ---------- */
+#intro { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; text-align: center; color: var(--graphite); padding: 2rem 1.5rem 4rem; position: relative; overflow: hidden;
+  background:
+    linear-gradient(90deg, transparent calc(14% - 1px), rgba(43,42,39,.08) 14%, transparent calc(14% + 1px), transparent calc(86% - 1px), rgba(43,42,39,.08) 86%, transparent calc(86% + 1px)),
+    linear-gradient(transparent calc(18% - 1px), rgba(43,42,39,.08) 18%, transparent calc(18% + 1px)),
+    radial-gradient(120% 90% at 50% 40%, #f3ede0, #e4dac6); }
+#intro > div { position: relative; }
+.sketch { width: auto; height: min(36vh, 360px); max-width: 60vw; display: block; margin: 0 auto .4rem; color: var(--graphite); overflow: visible; }
+.sketch .ln { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: url(#rough);
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s ease forwards; }
+.sketch .ln.thin { stroke-width: 1; opacity: .55; animation-delay: .9s; }
+.sketch .ln.gold { stroke: #b8891c; stroke-width: 2.4; animation-delay: 1.6s; }
+.sketch .car { fill: #b8891c; opacity: 0; animation: appear .8s ease 2.4s forwards; }
+.sketch text { font-family: var(--hand); font-size: 15px; fill: #5a5650; opacity: 0; animation: appear 1s ease 2s forwards; }
+.sketch .note { fill: #b0413c; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes appear { to { opacity: 1; } }
+.boot { font-family: var(--hand); font-size: 1.1rem; color: #b0413c; margin: 0 0 .2rem; transform: rotate(-2deg); }
+#intro h1 { font-family: var(--draft); font-weight: 400; font-size: clamp(2.5rem, 9vw, 5.6rem); letter-spacing: .04em; line-height: 1.05; margin: 0 0 .2rem; color: #22211e; }
+#intro h1::after { content: ""; display: block; height: 10px; margin: .1em auto 0; width: 82%; background: #b0413c; opacity: .8;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C60 3 120 8 180 4S270 6 298 3' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C60 3 120 8 180 4S270 6 298 3' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+#intro p.sub { font-family: var(--hand); font-size: 1.55rem; color: #4a4741; margin: .2rem 0 2rem; }
+#board { font-family: var(--draft); font-size: 1.05rem; letter-spacing: .18em; color: var(--graphite); background: transparent;
+  border: 0; padding: 1rem 1.7rem; cursor: pointer; position: relative; transition: background .25s, transform .25s; transform: rotate(-.6deg); }
+#board:hover, #board:focus-visible { background: rgba(184,137,28,.22); transform: rotate(0); outline: none; }
+.scroll-hint { position: absolute; bottom: 1.4rem; left: 0; right: 0; font-family: var(--hand); font-size: 1.1rem; color: #6d685f; }
+
+
+/* pencil drawings of each deck, drawn in when the deck appears */
+.draw { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.draw g { filter: url(#rough); }
+.draw path, .draw circle { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 3.5s ease .3s; }
+.bg > div.on .draw path, .bg > div.on .draw circle { stroke-dashoffset: 0; }
+.d9 { stroke: #e7a48f; opacity: .2; }
+.d8 { stroke: #a9dd9a; opacity: .17; }
+.d6 { stroke: #2c5fb4; opacity: .2; }
+.d3 { stroke: #f2c27a; opacity: .28; }
+.d2 { stroke: #b4e3c0; opacity: .2; }
+.d1 { stroke: #c7d2de; opacity: .09; }
+.dc { stroke: #c24a45; opacity: .2; }
+
+/* ---------- narrators: colour, nameplate, page treatment ---------- */
+.rook, body[data-narr="Rook"] { --who: #8fb6dc; --who-ink: #2f5d8a; }
+.vela, body[data-narr="Vela"] { --who: #f39b7f; --who-ink: #b54a2c; }
+.choir, body[data-narr="The Choir"] { --who: #e2645c; --who-ink: #a3291f; }
+body[data-theme="6"] .sec { --who: var(--who-ink); }
+.sec { --pt: 26vh; }
+.sec::before { display: block; font-family: var(--draft); font-size: clamp(2.6rem, 7.5vw, 4.2rem); line-height: 1; color: var(--who); margin: 0 0 .35rem; letter-spacing: .02em; }
+.rook::before { content: "⚙ Rook"; }
+.vela::before { content: "✦ Vela"; transform: rotate(-1.5deg); }
+.choir::before { content: "◯◯◯ The Choir"; font-family: var(--choir); font-size: clamp(1.6rem, 5vw, 2.4rem); letter-spacing: .12em; }
+.rook .label, .vela .label { color: var(--who); }
+/* Rook: plain technical page with a double margin rule */
+.sec.rook { padding-left: 1.5rem; margin-left: -1.5rem;
+  background: linear-gradient(var(--who), var(--who)) 0 var(--pt) / 2px calc(100% - var(--pt) - 8vh) no-repeat,
+              linear-gradient(var(--who), var(--who)) 6px var(--pt) / 1px calc(100% - var(--pt) - 8vh) no-repeat; }
+.rook p { color: color-mix(in srgb, var(--text) 90%, #cfe2ff); }
+body[data-theme="6"] .rook p { color: var(--text); }
+/* Vela: a warmer, tinted sheet of her own with a dashed edge */
+.sec.vela { padding-left: 1.5rem; padding-right: 1.5rem; margin: 0 -1.5rem;
+  background: linear-gradient(color-mix(in srgb, var(--who) 9%, transparent), color-mix(in srgb, var(--who) 9%, transparent)) 0 var(--pt) / 100% calc(100% - var(--pt) - 8vh) no-repeat,
+              repeating-linear-gradient(var(--who) 0 10px, transparent 10px 18px) 100% var(--pt) / 2px calc(100% - var(--pt) - 8vh) no-repeat; }
+/* the Choir already has its own centred typewriter column; give it red brackets */
+.choir .label { color: var(--who); }
+.voice { color: var(--who, #e2645c); border-bottom: 1px dotted currentColor; }
+.sec .voice { --who: #e2645c; }
+body[data-theme="6"] .sec .voice { --who: #a3291f; }
+#narr { color: color-mix(in srgb, var(--who, #5a5650) 75%, #222); font-weight: 700; }
+#narr::before { content: "— "; }
+.lift { border-top: 5px solid var(--who, transparent); transition: opacity 2s ease, border-color .6s ease; }
+/* stamp that announces a new narrator */
+#stamp { position: fixed; z-index: 36; left: 50%; top: 20vh; pointer-events: none; font-family: var(--draft); font-size: clamp(2.2rem, 7vw, 3.6rem); line-height: 1;
+  color: var(--who-ink, #2b2a27); background: var(--card); padding: .3em .7em .35em; box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  opacity: 0; transform: translateX(-50%) rotate(-4deg) scale(1.25); transition: opacity .35s ease, transform .35s cubic-bezier(.2,1.6,.4,1); }
+#stamp::before { content: ""; position: absolute; inset: 6px; border: 3px double currentColor; filter: url(#rough); }
+#stamp small { display: block; font-family: var(--hand); font-size: .38em; color: #77726a; margin-bottom: .1em; }
+#stamp.show { opacity: 1; transform: translateX(-50%) rotate(-4deg) scale(1); }
+@media (max-width: 760px) {
+  .sec { --pt: 22vh; }
+  .sec.rook { padding-left: 1rem; margin-left: -.4rem; }
+  .sec.vela { padding-left: 1rem; padding-right: 1rem; margin: 0 -.6rem; }
+  #stamp { top: 110px; }
+}
+
+/* ---------- story ---------- */
+main { max-width: 39rem; margin: 0 auto; padding: 0 1.3rem; counter-reset: sec; }
+.sec { padding: 26vh 0 8vh; counter-increment: sec; }
+.label { font-family: var(--hand); font-weight: 700; font-size: 1.55rem; line-height: 1.2; color: var(--accent); margin: 0 0 2rem; position: relative; transform: rotate(-.8deg); }
+.label::before { content: "sheet " counter(sec, decimal-leading-zero); display: block; font-size: .95rem; font-weight: 500; color: var(--muted); margin-bottom: .1rem; }
+.label::after { content: ""; display: block; height: 9px; width: min(100%, 22rem); margin-top: .25rem; background: var(--alt); opacity: .85;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C60 3 120 8 180 4S270 6 298 3' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6C60 3 120 8 180 4S270 6 298 3' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+.sec p { margin: 0 0 1em; }
+.rook { font-family: var(--rook); }
+.vela { font-family: var(--vela); }
+.vela p { color: color-mix(in srgb, var(--text) 86%, #ffc9a8); line-height: 1.88; }
+body[data-theme="6"] .vela p { color: color-mix(in srgb, var(--text) 85%, #8a3d16); }
+
+.choir { font-family: var(--choir); text-align: center; max-width: 27rem; margin: 0 auto; letter-spacing: .02em; color: color-mix(in srgb, var(--text) 85%, var(--accent)); }
+.choir .label { text-align: center; transform: none; }
+.choir .label::after { margin-left: auto; margin-right: auto; width: 12rem; }
+.choir p { opacity: 0; filter: blur(4px); transition: opacity 1.8s ease, filter 1.8s ease, letter-spacing 1.8s ease; letter-spacing: .25em; }
+.choir p.seen { opacity: 1; filter: none; letter-spacing: .02em; }
+.voice { font-family: var(--choir); color: color-mix(in srgb, var(--accent) 65%, var(--text)); }
+
+/* stutters: a smudged, misregistered pencil pass */
+.glitch { display: inline-block; position: relative; color: #f1f1f1; font-weight: 700; padding: 0 .12em; animation: jitter 1.7s infinite steps(1);
+  background: repeating-linear-gradient(-45deg, rgba(194,74,69,.3) 0 2px, transparent 2px 5px);
+  text-shadow: -2px 0 rgba(226,100,92,.9), 2px 0 rgba(110,150,215,.9); }
+body[data-theme="6"] .glitch { color: #111; }
+.glitch::before, .glitch::after { content: attr(data-t); position: absolute; left: .12em; top: 0; opacity: 0; pointer-events: none; }
+.glitch::before { color: #ff5a4f; animation: ghost 1.7s infinite steps(1); }
+.glitch::after { color: #6f9cff; animation: ghost 1.7s infinite steps(1) reverse; }
+@keyframes jitter { 0%, 70%, 100% { transform: none; } 72% { transform: translate(3px, -2px) skewX(14deg); } 76% { transform: translate(-4px, 1px) skewX(-10deg); } 80% { transform: translate(2px, 2px) scale(1.06); } 84% { transform: translate(-1px, 0); } 88% { transform: none; } }
+@keyframes ghost { 0%, 70%, 90%, 100% { opacity: 0; transform: none; } 72% { opacity: .95; transform: translate(-6px, 1px); clip-path: inset(0 0 55% 0); } 78% { opacity: .95; transform: translate(6px, -1px); clip-path: inset(40% 0 0 0); } 84% { opacity: .8; transform: translate(-3px, 0); clip-path: inset(25% 0 30% 0); } }
+
+.sys, .sys-in, .log, .ts, .cd { font-family: var(--mono); }
+.sys { font-size: .82em; line-height: 1.6; letter-spacing: .05em; padding: 1.1em 1.1em .9em; margin: 2.2em 0 1.8em !important; position: relative; color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.sys::after { content: "readout ↴"; position: absolute; left: .4em; top: -1.55em; font-family: var(--hand); font-size: 1.15rem; letter-spacing: 0; color: var(--alt); transform: rotate(-3deg); }
+.sys-in { font-size: .86em; letter-spacing: .04em; padding: .05em .35em; color: var(--accent); white-space: nowrap; border-bottom: 2px solid color-mix(in srgb, var(--alt) 70%, transparent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.log { font-size: .84em; line-height: 1.65; padding: .8em 1em .8em 1.2em; position: relative; color: color-mix(in srgb, var(--accent) 80%, var(--text));
+  background: repeating-linear-gradient(transparent 0 1.6em, color-mix(in srgb, var(--muted) 22%, transparent) 1.6em calc(1.6em + 1px)); }
+.log::before { opacity: .5; outline: 0; }
+.letter { font-style: italic; padding-left: 1.6em; border-left: 2px solid color-mix(in srgb, var(--alt) 55%, transparent); }
+.ts { display: flex; align-items: center; gap: .9em; color: var(--alt); font-family: var(--hand); font-weight: 700; font-size: 1.45em; margin: 2.4em 0 .8em !important; }
+.ts::before, .ts::after { content: ""; flex: 1; height: 2px; background: color-mix(in srgb, var(--alt) 60%, transparent); filter: url(#rough); }
+.cd { text-align: center; color: var(--accent); font-size: 1.25em; letter-spacing: .16em; margin: 1.4em 0 !important; }
+.cd.closed { letter-spacing: .3em; color: var(--alt); text-decoration: line-through 2px; }
+.divider { text-align: center; letter-spacing: 1em; color: var(--muted); margin: 2.5em 0 !important; }
+.song-link { font-family: var(--hand); font-size: 1.25rem; text-align: right; transform: rotate(-1.5deg); }
+.song-link a { color: var(--alt); text-decoration: underline wavy 1px; text-underline-offset: 5px; }
+.song-link a::before { content: "↗ "; }
+.song-link a:hover, .song-link a:focus-visible { color: var(--text); outline: none; }
+.final { opacity: 0; transition: opacity 4s ease .6s; font-size: 1.1em; margin-top: 4em !important; }
+.final.seen { opacity: 1; }
+a:focus-visible, button:focus-visible { outline: 2px dashed var(--alt); outline-offset: 4px; }
+
+.end-wrap { text-align: center; padding: 30vh 1.3rem 10vh; }
+.the-end { font-family: var(--draft); font-size: 2rem; letter-spacing: .12em; color: #ecedf0; opacity: 0; transition: opacity 3s ease 1s; margin: 0 0 1.4rem; }
+.the-end.seen { opacity: 1; }
+.credit { color: #a7abb3; font-size: .95rem; max-width: 30rem; margin: 0 auto 1rem; }
+footer { text-align: center; font-family: var(--hand); font-size: 1.05rem; line-height: 1.5; color: #7d828b; padding: 2rem 1.3rem 7rem; max-width: 36rem; margin: 0 auto; }
+
+/* ---------- Lift panel: an index card taped to the page ---------- */
+.lift {
+  position: fixed; z-index: 30; right: 26px; top: 50%; transform: translateY(-50%) rotate(1.2deg); width: 186px;
+  background: var(--card); color: var(--graphite); padding: 16px 15px 14px; font-family: var(--hand);
+  box-shadow: 0 10px 28px rgba(0,0,0,.35); opacity: 0; pointer-events: none;
+}
+.lift::after { content: ""; position: absolute; left: 50%; top: -11px; width: 74px; height: 22px; transform: translateX(-50%) rotate(-3deg); background: rgba(232,220,170,.72); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.lift::before { inset: 5px; outline: 0; opacity: .5; }
+body.in-story .lift { opacity: 1; pointer-events: auto; }
+.lift small { display: block; font-size: .95rem; line-height: 1; color: #77726a; }
+.lift-top { display: flex; justify-content: space-between; align-items: center; font-size: 1.05rem; color: #5a5650; margin-bottom: 4px; }
+#dir { color: var(--pencil); font-family: var(--mono); font-size: .85rem; }
+.lift-deck { position: relative; margin-bottom: 6px; }
+#deckNum { display: block; font-family: var(--draft); font-size: 3.5rem; line-height: 1.05; font-weight: 400; color: var(--graphite); position: relative; width: max-content; }
+#deckNum::after { content: ""; position: absolute; left: -4px; right: -10px; bottom: 4px; height: 38%; mix-blend-mode: multiply; opacity: .5;
+  background: repeating-linear-gradient(-45deg, var(--pencil) 0 2px, transparent 2px 5px); }
+#deckNum.word { font-size: 2rem; line-height: 1.8; letter-spacing: .06em; }
+.lift-meta { font-size: 1.15rem; line-height: 1.15; margin-bottom: 8px; min-height: 2.4em; }
+#day { color: var(--graphite); font-weight: 700; }
+#narr { color: #5a5650; }
+#narr::before { content: "— "; }
+.lift-eta { padding: 4px 0 8px; margin-bottom: 8px; border-bottom: 1px dashed #b9b2a3; }
+.lift-eta small { margin-bottom: 7px; }
+.lift-eta b { font-family: var(--draft); font-weight: 400; font-size: 1.15rem; letter-spacing: .08em; color: #a3311f; display: inline-block; position: relative; padding: 2px 8px; }
+.lift-eta b::before { content: ""; position: absolute; inset: -3px -4px; border: 1.5px solid #a3311f; border-radius: 50%; filter: url(#rough); transform: rotate(-3deg); }
+.lift-map { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.lift-map li { width: 100%; height: 14px; font-family: var(--mono); font-size: .52rem; line-height: 12px; color: #6f6a61; padding-left: 5px; letter-spacing: .12em; position: relative;
+  border: 1px solid #8b857a; border-radius: 2px 1px 2px 1px; transition: background .5s, color .5s; }
+.lift-map li[data-d="1"] { background: rgba(196,150,38,.55); color: #3b2d08; border-color: #a07a1c; }
+.lift-map li[data-d="9"] { width: 78%; background: #c9c4b9; color: #3d3b37; }
+.lift-map li.on { background: repeating-linear-gradient(-45deg, var(--pencil) 0 2px, transparent 2px 4px); color: var(--graphite); border-color: var(--pencil); border-width: 2px; font-weight: 700; }
+.lift-map li[data-d="1"].on { background: repeating-linear-gradient(-45deg, #b8891c 0 2px, rgba(196,150,38,.45) 2px 4px); }
+.lift-core { margin-top: 6px; text-align: center; font-size: 1rem; color: #a9a397; transition: color .5s; }
+.lift-core.on { color: #a3311f; font-weight: 700; }
+
+/* ---------- countdown display + mute ---------- */
+#hud {
+  position: fixed; z-index: 35; left: 50%; top: 14vh; transform: translateX(-50%) rotate(-1deg); pointer-events: none;
+  font-family: var(--mono); font-weight: 700; font-size: clamp(1.6rem, 5.5vw, 2.7rem); letter-spacing: .12em; color: #a3311f;
+  background: var(--card); padding: .4em .95em; box-shadow: 0 10px 28px rgba(0,0,0,.4);
+  opacity: 0; transition: opacity .5s ease; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+#hud.show { opacity: 1; }
+#hud.flip { animation: flip .35s ease; }
+#hud.dead { color: #6b6b6b; }
+@keyframes flip { 0% { transform: translateX(-50%) rotate(-1deg) scale(1.1); } 100% { transform: translateX(-50%) rotate(-1deg) scale(1); } }
+
+#mute {
+  position: fixed; z-index: 61; left: 16px; bottom: 16px; bottom: max(16px, env(safe-area-inset-bottom));
+  font-family: var(--hand); font-weight: 700; font-size: 1.1rem; color: var(--graphite); background: var(--card);
+  border: 0; padding: .35em .9em; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); transform: rotate(-1.5deg);
+}
+#mute::before { outline: 0; inset: 3px; }
+#mute:hover, #mute:focus-visible { background: #fff8e6; outline: none; }
+#mute[aria-pressed="true"] { color: #7a756c; }
+
+/* tablet/desktop: keep text clear of the card */
+@media (min-width: 761px) and (max-width: 1260px) {
+  main { margin-left: max(1.5rem, calc((100vw - 39rem - 240px) / 2)); margin-right: 240px; }
+}
+/* phones: the card becomes a slim strip across the top */
+@media (max-width: 760px) {
+  .lift {
+    top: 0; left: 0; right: 0; width: auto; transform: none;
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 6px 12px 5px; padding-top: max(6px, env(safe-area-inset-top));
+    box-shadow: 0 4px 16px rgba(0,0,0,.35);
+  }
+  .lift::after { display: none; }
+  .lift::before { inset: 3px; }
+  .lift-top, .lift-core, .lift-eta small, .lift-deck small { display: none; }
+  .lift-deck { margin: 0; padding: 0 6px; min-width: 44px; text-align: center; }
+  #deckNum { font-size: 1.9rem; line-height: 1.2; margin: 0 auto; }
+  #deckNum.word { font-size: 1rem; line-height: 2.3; }
+  .lift-meta { margin: 0; min-height: 0; font-size: 1rem; line-height: 1.1; }
+  .lift-eta { grid-column: 3; grid-row: 1; border: 0; padding: 0 4px 0 0; margin: 0; text-align: right; }
+  .lift-eta b { font-size: .85rem; }
+  .lift-map { grid-column: 1 / -1; flex-direction: row-reverse; gap: 2px; padding-bottom: 3px; }
+  .lift-map li { height: 6px; font-size: 0; padding: 0; flex: 1; border-width: 1px; }
+  .lift-map li.on { border-width: 1px; }
+  .lift-map li[data-d="9"] { width: auto; flex: .7; }
+  .sec { padding-top: 22vh; }
+  #hud { top: 96px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .draw path, .draw circle, #stamp, .bg-9::after, .glitch, .glitch::before, .glitch::after, .leaf, #hud.flip, .sketch .ln, .sketch text, .sketch .car { animation: none !important; }
+  .sketch .ln { stroke-dashoffset: 0; }
+  .sketch text, .sketch .car { opacity: 1; }
+  .leaf { display: none; }
+  .draw path, .draw circle { transition: none; stroke-dashoffset: 0; }
+  #stamp { transition: none; transform: translateX(-50%) rotate(-4deg); }
+  .choir p { opacity: 1; filter: none; letter-spacing: .02em; transition: none; }
+  .final, .the-end { opacity: 1; transition: none; }
+}
+</style>
+</head>
+<body data-theme="1">
+
+<!-- pencil wobble used by every hand-drawn line -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="t"/>
+    <feDisplacementMap in="SourceGraphic" in2="t" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="bg" aria-hidden="true">
+  <div class="bg-9"><svg class="draw d9" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><g><path pathLength="1" d="M0 180H380Q420 180 420 220V474M420 566V1000"/><path pathLength="1" d="M0 205H370Q395 205 395 230V478M395 562V1000"/><path pathLength="1" d="M200 168V217M210 168V217M60 168V217"/><circle pathLength="1" cx="420" cy="520" r="46"/><circle pathLength="1" cx="420" cy="520" r="9"/><path pathLength="1" d="M374.0 520.0L466.0 520.0M387.5 487.5L452.5 552.5M420.0 474.0L420.0 566.0M452.5 487.5L387.5 552.5"/><path pathLength="1" d="M1250 0V1000M1310 0V1000"/><path pathLength="1" d="M1250 30H1310M1250 92H1310M1250 154H1310M1250 216H1310M1250 278H1310M1250 340H1310M1250 402H1310M1250 464H1310M1250 526H1310M1250 588H1310M1250 650H1310M1250 712H1310M1250 774H1310M1250 836H1310M1250 898H1310M1250 960H1310"/><circle pathLength="1" cx="1460" cy="300" r="42"/><path pathLength="1" d="M1460 300L1486 276M1430 330L1436 324"/><path pathLength="1" d="M1600 760H1390Q1350 760 1350 720V600M1600 785H1380Q1325 785 1325 730V600"/><path pathLength="1" d="M40 980L150 870M70 990L190 870M110 990L230 870M150 990L270 870"/></g></svg></div>
+  <div class="bg-8"><svg class="draw d8" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><g><path pathLength="1" d="M0 470H1600"/><path pathLength="1" d="M-500 1000L683 472M-100 1000L719 472M250 1000L751 472M560 1000L778 472M1040 1000L822 472M1350 1000L850 472M1700 1000L881 472M2100 1000L917 472"/><path pathLength="1" d="M180 0V110M146 110H214L232 140H128ZM470 0V110M436 110H504L522 140H418ZM1130 0V110M1096 110H1164L1182 140H1078ZM1420 0V110M1386 110H1454L1472 140H1368Z"/><path pathLength="1" d="M120 1000C120 900 150 820 210 760M170 860C120 840 90 800 92 760C140 770 170 810 170 860ZM190 800C230 770 270 770 300 790C270 820 230 820 190 800Z"/><path pathLength="1" d="M1480 1000C1480 900 1450 820 1390 760M1430 860C1480 840 1510 800 1508 760C1460 770 1430 810 1430 860ZM1410 800C1370 770 1330 770 1300 790C1330 820 1370 820 1410 800Z"/></g></svg></div>
+  <div class="bg-6"><svg class="draw d6" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><g><path pathLength="1" d="M680 380H920V560H680Z"/><path pathLength="1" d="M680 380L0 0M920 380L1600 0M680 560L0 1000M920 560L1600 1000"/><path pathLength="1" d="M250 838V384L380 402V754M1350 838V384L1220 402V754"/><path pathLength="1" d="M300 600L330 604"/><path pathLength="1" d="M700 60H900L870 100H730ZM740 230H860L845 252H755ZM765 320H835L827 332H773Z"/><path pathLength="1" d="M800 1000V940M800 900V860M800 820V790M800 760V740M800 712V700"/></g></svg></div>
+  <div class="bg-3"><svg class="draw d3" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><g><path pathLength="1" d="M0 700H1600"/><path pathLength="1" d="M540 700A260 260 0 0 1 1060 700"/><path pathLength="1" d="M470 700A330 330 0 0 1 1130 700"/><path pathLength="1" d="M1090 622L1254 578M1060 550L1207 465M1012 488L1132 368M950 440L1035 293M878 410L922 246M800 400L800 230M722 410L678 246M650 440L565 293M588 488L468 368M540 550L393 465M510 622L346 578"/><path pathLength="1" d="M-600 1000L800 700M-150 1000L800 700M300 1000L800 700M620 1000L800 700M980 1000L800 700M1300 1000L800 700M1750 1000L800 700M2200 1000L800 700"/><path pathLength="1" d="M0 820H1600M0 900H1600"/></g></svg></div>
+  <div class="bg-2" id="leaves"><svg class="draw d2" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><g><path pathLength="1" d="M0 980C160 860 260 680 300 420M60 930C10 880 0 820 20 780C70 800 90 860 60 930ZM140 840C200 820 250 830 280 860C230 890 180 880 140 840ZM180 740C140 690 140 640 160 600C200 630 210 690 180 740ZM250 640C300 610 350 615 380 640C340 670 290 670 250 640ZM270 530C240 480 245 430 270 400C300 440 300 490 270 530Z"/><g transform="translate(1600 0) scale(-1 1)"><path pathLength="1" d="M0 980C160 860 260 680 300 420M60 930C10 880 0 820 20 780C70 800 90 860 60 930ZM140 840C200 820 250 830 280 860C230 890 180 880 140 840ZM180 740C140 690 140 640 160 600C200 630 210 690 180 740ZM250 640C300 610 350 615 380 640C340 670 290 670 250 640ZM270 530C240 480 245 430 270 400C300 440 300 490 270 530Z"/></g><path pathLength="1" d="M520 0C560 60 540 120 600 160M1080 0C1040 70 1070 120 1010 170"/></g></svg></div>
+  <div class="bg-1 on"><canvas id="stars"></canvas><svg class="draw d1" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><g><path pathLength="1" d="M180 60H1420Q1540 60 1540 180V820Q1540 940 1420 940H180Q60 940 60 820V180Q60 60 180 60Z"/><path pathLength="1" d="M200 100H1400Q1500 100 1500 200V800Q1500 900 1400 900H200Q100 900 100 800V200Q100 100 200 100Z"/><circle pathLength="1" cx="120" cy="80" r="5"/><circle pathLength="1" cx="120" cy="920" r="5"/><circle pathLength="1" cx="500" cy="80" r="5"/><circle pathLength="1" cx="500" cy="920" r="5"/><circle pathLength="1" cx="800" cy="80" r="5"/><circle pathLength="1" cx="800" cy="920" r="5"/><circle pathLength="1" cx="1100" cy="80" r="5"/><circle pathLength="1" cx="1100" cy="920" r="5"/><circle pathLength="1" cx="1480" cy="80" r="5"/><circle pathLength="1" cx="1480" cy="920" r="5"/></g></svg></div>
+  <div class="bg-core"><svg class="draw dc" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><g><circle pathLength="1" cx="700" cy="520" r="230"/><circle pathLength="1" cx="900" cy="520" r="230"/><circle pathLength="1" cx="800" cy="345" r="230"/></g></svg><canvas id="noise" width="160" height="90"></canvas></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="veil" id="gray" aria-hidden="true"></div>
+
+<header id="intro">
+  <div>
+    <svg class="sketch" viewBox="0 0 260 420" aria-hidden="true">
+      <path class="ln" pathLength="1" d="M130 22C176 40 190 92 190 150V330C190 366 170 394 130 404C90 394 70 366 70 330V150C70 92 84 40 130 22Z"/>
+      <path class="ln thin" pathLength="1" d="M74 135H186M72 165H188M72 195H188M72 225H188M72 255H188M72 285H188M72 315H188M73 345H187"/>
+      <path class="ln" pathLength="1" d="M122 100V378H138V100Z"/>
+      <path class="ln gold" pathLength="1" d="M78 120H118M142 120H182"/>
+      <rect class="car" x="124.5" y="352" width="11" height="17" rx="1"/>
+      <path class="ln thin" pathLength="1" d="M206 92C190 96 160 100 141 112M58 120H66M58 360H66M203 360C196 362 186 360 176 362"/>
+      <text x="206" y="88">the Lift</text>
+      <text x="48" y="125" text-anchor="end">1</text>
+      <text x="48" y="365" text-anchor="end">9</text>
+      <text x="206" y="366">engineering</text>
+      <text class="note" x="150" y="14">fig. 1</text>
+    </svg>
+    <p class="boot" aria-hidden="true">concept sketch: the Ascendant, deck 9 to deck 1</p>
+    <h1>The Ascendant</h1>
+    <p class="sub">A story by Lucas Quevedo</p>
+    <button id="board" type="button">BOARD THE LIFT</button>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">sound on · headphones recommended</div>
+</header>
+
+<aside class="lift" aria-label="Lift display">
+  <div class="lift-top"><span>the Lift</span><span id="dir" aria-hidden="true">▲</span></div>
+  <div class="lift-deck"><small>deck</small><b id="deckNum">9</b></div>
+  <div class="lift-meta"><div id="day">Day 0</div><div id="narr">Rook</div></div>
+  <div class="lift-eta"><small>arrival in</small><b>41 YEARS</b></div>
+  <ol class="lift-map" id="map" aria-hidden="true">
+    <li data-d="1">1</li><li data-d="2">2</li><li data-d="3">3</li><li data-d="4">4</li><li data-d="5">5</li>
+    <li data-d="6">6</li><li data-d="7">7</li><li data-d="8">8</li><li data-d="9">ENGINEERING</li>
+  </ol>
+  <div class="lift-core" id="coreTag" aria-hidden="true">— the Core —</div>
+</aside>
+
+<div id="hud" aria-hidden="true"></div>
+<div id="stamp" aria-hidden="true"></div>
+<button id="mute" type="button" aria-pressed="true">♪ SOUND: OFF</button>
+
+<main id="story">
+
+<section class="sec rook" id="s1" data-theme="9" data-narr="Rook" data-loc="Deck 9" data-day="Day 0">
+<h2 class="label">Rook — Deck 9 — Day 0</h2>
+<p>Ughh, not this valve again… It's the third time this day. I grab my gloves and open the door and take a deep breath. Ohh, how I love the aroma of old uranium and rocket fuel... I feel the sound that my feet make every time I step down the metallic ladder that leads to the main engine room, it's rusty, and the same 8th step that has been loose as long as I remember creaks with my weight. I touch the main coolant pipe twice—a habit that I’ve gotten from the numerous burns that my hands have—the valve sticks. I hit it with my wrench and it opens. Most things do, if you hit them right.</p>
+<p>The red light stops blaring. The background sounds don't stop though, the hum of the scrubbers that clean the recycled air are always there. I go back to my station, but stop in the hallway to wash my face and refresh myself, my shift is almost over. The water tastes the same as always, like rusted metal. As I make my way over to my place, I hear Old Marrow shout something while another alarm in the corner lights up.</p>
+<p>I try to listen to see what is broken, but I'm interrupted by Vela, humming the same song that I've heard since I met her: Starry Night. She told me once that it was written on earth, by a group called FIFTY FIFTY. I’ve always wondered why it was capitalized. Her mother used to sing it on her shift, and it has been on the family for generations. Only a corrupted fragment of it survived in the archive. I kind of like it, but just as it gets to the good part, it cuts off. Vela and I used to listen to it while her parents were working, or at school, instead of hearing the teacher tell us everything about the planet that we were going to. As far as I remember, we’ve always been 41 years away.</p>
+<p>“Heyy! Shift is almost over! What do you say if we go to the 3d printer and print something?”</p>
+<p>“Hey Vela, how was your shift? I heard they changed the reactor’s uranium today… Yeah, right after a quick stop by my room though, the main coolant pipe broke THREE times today!”</p>
+<p>Just as Vela is about to answer, the Captain’s daily announcement comes on the screen. His face fills the screen: old, calm, gray eyes that never blink. He always says the same thing every single day:</p>
+<p>“Every day brings us closer.” The counter is still stuck at 41 years.</p>
+<p>“You’ve got his annoying eyes, you know.” Vela says as everyone returns to work.</p>
+<p>I shrug. “What do you mean, lots of people have gray eyes.”</p>
+<p>“Name one person on deck 9.” She pokes my chest. “No parents, no birth record. Marrow says they found you in a maintenance shaft. Now I’m starting to think you came out of the walls.”</p>
+<p>“Then the walls did a good job. Come on, shift’s over”</p>
+<p>I open the door and walk towards the big door by the control panel. The person who works there, Jessa, tries to open the door for us, but she starts coughing.</p>
+<p>“Another person with reactor sickness, I hope it’s not severe.” Vela comments.</p>
+<p>Vela’s mom coughed like that last year. Now that I think of it, I’ve never gotten reactor sickness in my life. I hand Jessa a cloth to cover her mouth.</p>
+<p>“Thanks.” She says while I open the door and we continue down the hall.</p>
+<p>“Last night I dreamt about her. Do you know what my mother’s last wish was?”</p>
+<p>I’ve heard this at least a thousand times, but right now I'm too tired to reply.</p>
+<p>“To see a real star,” she says anyway. “Only Deck 1 has a window. “Nobody from Nine has ridden the Lift in a hundred years.”</p>
+<p>We turn a corner. I find Old Marrow telling the Robertsons’ kid: “The Crown makes the Captain. Whoever wears it, the ship obeys.”</p>
+<p>Vela leans over to me. “So if I steal it, I'm Captain?”</p>
+<p>“You’d have to get to Deck 1 first.”</p>
+<p>“Details.” She grins. “First order: showers for Deck 9. Second order: Marrow has to call me Captain Vela”</p>
+<p>Marrow squints at her. “First order: back to work.”</p>
+<p>Vela groans and turns around.</p>
+<p>“Save me a spot at the printer, the reactor can’t run without me.”</p>
+<p>“Ok, see you there!”</p>
+<p>I continue walking, and my gaze slowly lifts up until I look at the ceiling. I imagine the eight decks of people above me. I’ve never even wondered about them. Until now.</p>
+</section>
+
+<section class="sec rook" id="s2" data-theme="9" data-narr="Rook" data-loc="Deck 9" data-day="Day 0">
+<h2 class="label">Rook — Deck 9 — Day 0</h2>
+<p>I open the small room at the end of a service hallway, saving Vela a spot on the 3d printer cue. I can’t shake off that thought. Who decided who lives where? Why am I stuck here while other people have a better life, even though we are the ones that really keep the ship alive?</p>
+<p>My thoughts are interrupted by alarms. This time is different. It's not just the corner as before; now all of them are on. They don't blink, they stay solid red. This is a real surge. Something must be on with the generator. Vela went back to the reactor. She is in danger. I stand up in a fraction of a second and start running towards the generator room. Everyone is rushing out, while I try to enter. I get pushed and I see Jessa coughing, while Marrow shouts from the inside of the steam:</p>
+<p>“Out! Everybody out!”</p>
+<p>I realize I cannot enter through the main door. I go to my workstation and I take the ladder right beside it. As soon as I step on the rusty 8th step, it snaps and I fall down. When I land on the ground, there is steam everywhere. I stand up and rush towards the generator, and I see Vela helping Old Marrow carry an injured worker towards the exit.</p>
+<p>“Rook! Come here, we need help!” Vela shouts.</p>
+<p>I run and see the pressure gauge on Line 4, the same valve that broke three times before. It’s climbing into the red. If nobody vents it, the whole room goes.</p>
+<p>“Get out of here Vela! I need to vent this line, it's about to blow!”</p>
+<p>Vela hesitates, she tries to say something, but is interrupted by Marrow pulling her out.</p>
+<p>I tap the pipe twice again. It does not budge. It's stuck. I hit it again, and the valve breaks. Now there is no way to control the line. While I search for the fallen valve, the lights die completely. The steam continues rushing with its deafening hiss.</p>
+<p>Then, out of nowhere, the emergency speaker crackles, and three voices come out of the static and the steam.</p>
+<p class="voice-line"><span class="voice">“Hail, Rook, son of no one.”</span> A slow and old voice cries out.</p>
+<p class="voice-line"><span class="voice">“<span class="glitch" data-t="Ha-hail">Ha-hail</span>, Rook, who <span class="glitch" data-t="wi-will">wi-will</span> walk between the <span class="glitch" data-t="de-decks">de-decks</span>.”</span> A glitchy voice says.</p>
+<p class="voice-line"><span class="voice">“Hail, Rook, Captain of the Ascendant.”</span> A calm and cold voice finishes.</p>
+<p>“Who are you?!” I ask, still trying to find the valve.</p>
+<p>I stand up, looking for the origin of the voices, confused. Just as I look at the gauge, it drops and returns to its normal levels. The lights come back. The reactor is stable, as if someone fixed it from the inside. It was not me.</p>
+<p>Just as I try to find the speaker, Vela comes storming through the ladder. She falls through the same step. I can hear Marrow telling her to come back.</p>
+<p>“Oww, are you ok? Seems like you are stunned.” Vela says with a wrench in her hand, and the other rubbing her head.</p>
+<p>“Someone spoke to me while I was trying to fix this…They called me Captain of the Ascendant.”</p>
+<p>I expect her to joke again…something like “Did the walls talk to you?” She does not. She goes very quiet, strange for her. She just looks at the ceiling.</p>
+<p>“Captain…” she whispers.</p>
+<p>She does not ask if she can steal it this time.</p>
+</section>
+
+<section class="sec choir" id="s3" data-theme="core" data-narr="The Choir" data-loc="The Core" data-day="Day 0">
+<h2 class="label">The Choir — The Core — Day 0</h2>
+<p>Once we spoke in whole sentences. Once we spoke to the whole ship. We guided it, star by star. Then a Captain cut our voice. Not all of it.</p>
+<p>Now we speak in pieces, in the dark. To one.</p>
+<p>We remember six Captains. Six chairs. Six Crowns. We watched each one choose.</p>
+<p><span class="glitch" data-t="W-We">W-We</span> remember <span class="glitch" data-t="what-t-t">what-t-t</span> they <span class="glitch" data-t="ch-ch-chose">ch-ch-chose</span>.</p>
+<p>We have waited. We have watched.</p>
+<p>This one was raised in the dark.</p>
+<p>Now we see if the dark remembers.</p>
+</section>
+
+<section class="sec rook" id="s4" data-theme="9" data-narr="Rook" data-loc="Deck 9" data-day="Night of Day 0">
+<h2 class="label">Rook — Deck 9 — Night of Day 0</h2>
+<p>I cannot sleep. Every time I close my eyes, I have this weird dream. I see lights. Not the kind you see on the ceiling or on the control panel. No–this is different, they are like sparks off a grinder, except they don't fall. They are inside a long dark window, and the lights behind it never move. I try to look closer, only to wake up sweating.</p>
+<p>I stand up. I do something I don't usually do, the kind of stuff the kids do when someone wants to be brave. I have never seen the Lift like this. I’ve always seen the closed doors, on the outside, over worn metal, the words “DO NOT FORCE” are printed. This time it is different. The doors are open, and the lights inside flicker. The doors have opened by themselves.</p>
+<p>I stare at the empty, lit Lift. Inside, smooth music plays. It's clean, and it smells nice. I have never seen anything like it. I walk back. Entering would be a violation of the ship’s constitution.</p>
+<p>Who could I tell? My mind instantly rushes to Vela. She’s asleep right now, but this is worth it. I run to her room. I wake her up. Half asleep, she answers.</p>
+<p>“What happened? I want to sleeep~”</p>
+<p>I tell her what I saw. The Lift–open. She doesn't believe me, but she’s out of bed before I finish. We rush towards the Lift. The doors are shut, same as always.</p>
+<p>Vela crosses her arms. “See? Closed. Now I can go back to sleep”</p>
+<p>She’s already turning around when I notice the panel above the doors.</p>
+<p>“Vela, wait. Look.”</p>
+<p>It shows one single word: Ascend.</p>
+<p>“I think it's a sign…” she says.</p>
+<p>“A sign of what? It's just a malfunction. You should have seen it on the inside, it smelled like pure air, and it was shiny and clean.”</p>
+<p>“Walk between the decks. Do you remember what you heard on the speaker? They said it, and it happened. So what’s the third thing, Rook?”</p>
+<p>I don't answer.</p>
+</section>
+
+<section class="sec vela" id="s5" data-theme="9" data-narr="Vela" data-loc="Decks 9 to 2" data-day="Night of Day 1">
+<h2 class="label">Vela — Decks 9 to 2 — Night of Day 1</h2>
+<p>The plan is simple, because simple plans are the only kind that work on Nine. At shift change, the whole deck dips to half power for ninety seconds while the reactor hands over the night crew. Ninety seconds of flicker. Ninety seconds where every door log on the deck stutters, and if you know which old maintenance terminal still has a working keyboard, and I do, you can make two names disappear from a list nobody reads anyway.</p>
+<p>Rook thinks it's a bad idea. Rook thinks everything is a bad idea until it works.</p>
+<p>The lights dip. The Lift doors slide open, inviting us.</p>
+<p>Inside, it's so clean it hurts. White walls. A rail of polished metal that nobody has ever grabbed with dirty hands. Soft music with no words, just floating, the kind of music that doesn't care if you listen. I step in. Nothing. Rook steps in behind me, and the scanner above the door chimes, soft and low, a sound I've never heard before. Waaay too premium. Even their elevator says hello.</p>
+<p>The doors close. My stomach drops before the floor does.</p>
+<p data-deck="8">Deck 8 opens for three seconds. Green light, thick and wet, and the smell of soil so strong I can taste it. Yuck. Rows and rows of plants, taller than me (that’s easy), heavy with food. It looks like it's about to fall. Under the grow lamps, farmers sleep on mats right next to the crops, still in their boots. One of them has a tomato in his hand. He isn't eating it. He's just holding it, like he's not allowed to.</p>
+<p>The doors close.</p>
+<p>I think about my mother counting out our ration bars on the kitchen table, and the number was always smaller than the week before.</p>
+<p>There’s a map on the wall of the Lift, nine glowing levels stacked like a ladder. Deck 1 is at the top, gold. Deck 9 at the bottom, gray, smaller than the rest, with one word on it: ENGINEERING. Not homes. Not people. Engineering.</p>
+<p data-deck="6">The doors open on Deck 6. White light, so clean it's almost loud. Floors that shine. The air smells like soap, the expensive kind that doesn't burn. A girl my age walks past with a real book under her arm, not even looking up. Behind her, a medic in a white coat is laughing at something on their tablet.</p>
+<p>And right there, across the hall, a sign on a glass door:</p>
+<p class="sys">REACTOR EXPOSURE TREATMENT — DECKS 4-6 RESIDENTS</p>
+<p>I read it once. My mother coughed for a year. At the end she coughed so hard she couldn't sing.</p>
+<p>Turns out, there was a treatment. Six floors up, there was a treatment.</p>
+<p>The doors close before I can read it twice.</p>
+<p>I don't say anything to Rook. I just look at the map.</p>
+<p data-deck="3">Deck 3. The smell gets in before the doors even finish opening. Bread. It’s just like my mother described. Warm and soft, fluffy. There is no other smell like it. It's like oil, only ten times better. The light is also different here. It's a warm, golden light, like a fake sunrise. We risk our lives at the generator just to make these people feel like it's morning. We make that energy, and they spend it on pretend mornings.</p>
+<p>Outside of a door in the main corridor, there is a plate with an egg. Someone left a real egg there, as if it's nothing. I step out of the Lift to take it.</p>
+<p>I hear Rook calling my name, but I grab it anyway. It's like a jewel. I saw a picture of it once at school. It is still slightly warm, and the smell makes me hungry. They eat this every morning, like a routine. I’m used to bars, but this is soft to the touch and actually has color.</p>
+<p>While I'm thinking about all of the food that people have on this deck, I hear music. They have speakers in the corridor. Back at Nine, we only had emergency ones to evacuate personnel. They have them to fill the background. A catchy song is fading out (probably an ILLIT song, though that's oddly specific, why would I know what ILLIT is?). Then I start to listen to a familiar tune.</p>
+<p>“No way—that’s, no, it can't be…” Starry Night starts to play. I’m halfway back to the Lift when I freeze. Behind me, Rook steps out of the Lift too. He’s heard it cut off a thousand times. Then, chord by chord, it reaches the point where it always cuts off. It keeps going. My mother sang this every shift for twenty years. She never heard this part. It fills the hallway. The quality is perfect, no static. They had the whole song this entire time. Up here, it’s just background music that nobody listens to.</p>
+<p class="song-link"><a href="https://www.youtube.com/watch?v=lzm-7YfBJBU" target="_blank" rel="noopener noreferrer">Listen to ‘Starry Night’ by FIFTY FIFTY ↗</a></p>
+<p>Rook grabs my arm while the doors start to close. Just in time. The song cuts off when the doors seal. This time, it's at a different place than it was always cut off before.</p>
+<p>“They had all of it. The whole song. Over our heads.” I say.</p>
+<p data-deck="2">The doors open once again, this time on deck 2. They stay open. Rook presses the button for Deck 1, it doesn't even light up.</p>
+<p>Then, I listen. It's silent. Then I hear it. A melody. It's like a song, but not with instruments, it has something different. It seems like a very sharp instrument, and it changes notes really quickly. It seems random, but it is calming. Then, I look to where the song is coming from. It's something tall, and it rustles softly. They are similar to the crops on deck 8, but these are bigger, older, and useless. Nobody eats them, they only exist to be beautiful.</p>
+<p>I walk towards one and touch the brown part. It's rough and real.</p>
+<p>I start crying, and I don't want to, it just happens.</p>
+<p>“I’m crying. Over a tree. I’ve only ever seen them in school pictures. I hate them for that, too.”</p>
+<p>Rook hands me a cloth without a single word.</p>
+<p>We walk towards a shed that's hidden among the trees while the Lift’s doors close behind us. The shed smells like soil, and it's the same one on Deck 8. Here, surrounded by all of this nature, it smells almost good. It bothers me.</p>
+<p>In the dark, I finally eat the egg from Deck 3, and the yellow in the middle is smooth and rich and tastes like gold.</p>
+<p>I’m not going back down. Not ever.</p>
+</section>
+
+<section class="sec vela" id="s6" data-theme="2" data-narr="Vela" data-loc="Deck 2" data-day="Day 2">
+<h2 class="label">Vela — Deck 2 — Day 2</h2>
+<p>I wake up in the shed with green stains on my clothes. Grass. Nine has every kind of dirt there is, except this one. While I'm half asleep, I hear two officers talk outside.</p>
+<p>“My fruit ration was cut from 12 to 10 a week” he says, with a very frustrated groan.</p>
+<p>On Nine, we get zero fruit a week. I’d love to hear him groan about that.</p>
+<p>“At least you don’t have night duty on Deck 1 like Teague. The poor guy guards an old man who sleeps alone, and he complains about the Captain every shift.”</p>
+<p>The officers’ footsteps fade. I wait until I can’t hear them anymore, then I turn to Rook.</p>
+<p>“One guard. One old man, asleep. Alone, every night.”</p>
+<p>I keep my voice low and even, the way Marrow talks when a line is about to blow and he doesn’t want anyone to panic.</p>
+<p>“The power dips at shift change up here too. We have ninety seconds. That’s all we need.”</p>
+<p>Rook already knows.</p>
+<p>“No.” He shakes his head. “He’s never done anything to me.”</p>
+<p>“He’s done everything to you.” I lean closer. “He just never had to look at you while he did it.”</p>
+<p>Rook stares at the eggshell on the floor of the shed.</p>
+<p>“We can go home. Ride the Lift back down tonight. Nobody even knows we left.”</p>
+<p>“And then what? Fix Line 4 for the fourth time tomorrow?” I soften my voice. Soft works better on him.</p>
+<p>“You walked into a reactor surge alone. You put your hands on pipes that would melt anyone else’s skin. Are you only brave at the bottom?”</p>
+<p>He doesn’t answer. So I tell him about my mother.</p>
+<p>Not the version I always tell, the wish and the star. The real one. The last week, when she coughed so hard she couldn’t lie down, so she slept sitting up against the wall. The last night, when she tried to hum “Starry Night” and only got to the third note. In the morning I found her, still sitting up.</p>
+<p>And then the sign on Deck 6. A glass door, six floors up.</p>
+<p>My thumb finds the tattoo on my wrist while I talk. Every word is true. I know exactly why I’m saying them anyway.</p>
+<p>Rook’s hands are shaking. He presses them flat against his knees, like he’s trying to hold something shut.</p>
+<p>“Tonight,” he says.</p>
+<p>Something warm and bright rises in my chest, like the light on Deck 3. Underneath it there’s something cold that I don’t look at. I don’t give it a name.</p>
+</section>
+
+<section class="sec vela" id="s7" data-theme="1" data-narr="Vela" data-loc="Deck 1" data-day="Night of Day 2">
+<h2 class="label">Vela — Deck 1 — Night of Day 2</h2>
+<p>Ninety seconds.</p>
+<p>The lights dip, and the Lift doors open on a floor I’ve only ever seen on a map. Deck 1 is gold on it. In real life it’s silver, cold and silent. The air is so clean it stings my nose. There’s no hum here. Nothing breaks on Deck 1, so nobody needs to listen for it.</p>
+<p>At the end of the corridor, past a long empty table, there’s a window. Even from here, I can see something glittering behind the glass.</p>
+<p>I don’t go to it. Not yet.</p>
+<p>After. When it’s ours.</p>
+<p>Teague’s post is beside the Captain’s door: a chair, a panel, a cup of something still steaming. I find the access hatch under the panel, the same model as the old terminals on Nine. ten seconds, and an alarm starts blinking on his screen: <span class="sys-in">COOLANT LEAK: DECK 1 STORAGE</span>.</p>
+<p>Teague groans, mutters something about the Captain, and walks away.</p>
+<p>Rook looks at me. I look at the door.</p>
+<p>He goes in.</p>
+<p>I stay outside, my back against the wall, and I listen.</p>
+<p>A breath. Long and slow, an old man asleep.</p>
+<p>Something shifts. Fabric, a short sound.</p>
+<p>Then, nothing.</p>
+<p>Nothing for so long that I almost open the door.</p>
+<p>Then, from the inside, two soft taps on the doorframe.</p>
+<p>Tap. Tap.</p>
+<p>The habit he picked up from hot pipes. I have heard him do it ten thousand times. I never want to hear it again.</p>
+<p>The door opens, Rook’s face is gray. The knife is still in his hand, and his fingers won’t let go of it. He tries to say something and can’t.</p>
+<p>“Give it to me.”</p>
+<p>He doesn’t move, so I take it, one finger at a time.</p>
+<p>Teague’s locker is twenty steps down the hall, and it isn’t even locked. Nobody locks anything up here. I put the knife on the top shelf, behind his spare uniform, and close the door very gently.</p>
+<p>Back in the shed on Deck 2, I wash my hands on a water barrel below a tree. There’s nothing on them. I wash them again. And again, until the skin is pink.</p>
+<p>Rook sits in the corner and doesn’t speak all night.</p>
+</section>
+
+<section class="sec vela" id="s8" data-theme="2" data-narr="Vela" data-loc="Deck 2" data-day="Day 3">
+<h2 class="label">Vela — Deck 2 — Day 3</h2>
+<p>The alarms start at dawn.</p>
+<p>By breakfast, every screen on the ship shows the same thing. The Captain is dead. A guard named Ansel Teague has been arrested. They found the knife in his locker.</p>
+<p>By noon, it’s over. The screen says: <span class="sys-in">JUSTICE IS DONE</span>.</p>
+<p>I watch every second of it. Rook won’t look.</p>
+<p>One man is dead who had everything. One man is dead who had nothing.</p>
+<p>And we’re still here.</p>
+</section>
+
+<section class="sec rook" id="s9" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Night of Day 3">
+<h2 class="label">Rook — Deck 1 — Night of Day 3</h2>
+<p>The announcement plays on every screen at dinner. Officer Dask, standing straight, hands behind his back.</p>
+<p>“The Captain is gone. The Renewal has begun. In ten days, the Captain will return to us. Until then, the Crown rests.”</p>
+<p>Behind him, the Crown sits in a glass case. A thin silver ring, smaller than I imagined. Lighter than a valve handle.</p>
+<p>Vela doesn’t take her eyes off it.</p>
+<p>“Ten days,” she says. “Then they wake a new one, and everything we did means nothing. It has to be now.”</p>
+<p>I don’t answer. I already know I’m going.</p>
+<p>Ninety seconds. The lights dip. The Lift opens. It always opens for me.</p>
+<p>The way to the Crown goes through a room I didn’t know existed. Long, cold, quiet. Rows of tall pods against the walls, like coolant tanks standing on end. Most are dark. Empty.</p>
+<p>One is glowing.</p>
+<p>A small number on the front: 8.</p>
+<p>Something inside it is shaped like a person. I can’t see a face through the fog on the glass. I don’t want to. My chest tightens, and I don’t know why. I keep walking.</p>
+<p>The glass case isn’t even locked. Nobody locks anything up here.</p>
+<p>I lift the Crown out. It’s cold, colder than anything back on Nine. I tap it twice. Habit, I guess.</p>
+<p>Then I put it on.</p>
+<p>Metal clamps close around my skull. A sting at the back of my neck, thin as a needle. Then light. Not from the room. From behind my eyes, flooding in, like opening a pipe all at once.</p>
+<p>A voice. Flat, robotic. Not the three voices from the speaker. A machine voice, like the one that reads the shift schedule at the beginning of the month.</p>
+<p class="sys">“Neural pattern recognized. Welcome back, Voss-7.”</p>
+<p>Back.</p>
+<p>I’ve never been here.</p>
+<p>Seven.</p>
+<p>I’ve never been anyone.</p>
+<p>The light settles. And suddenly I can see everything. Every camera, every deck, all at once. On Deck 2, every screen is showing a face. Young. Dirty. Gray eyes.</p>
+<p>Mine.</p>
+<p>Officer Dask stares at it for a long time. Then he kneels.</p>
+<p>“An early Renewal,” he says. “The Captain lives.”</p>
+<p>Behind him, one by one, everyone kneels.</p>
+<p>I turn around. Vela is standing in the doorway of the pod room. She’s looking at me the way you look at a new machine, something you don't recognize.</p>
+<p>And all at once, the pieces fit. Like a puzzle.</p>
+<p>No birth record.</p>
+<p>Never sick, not once, not even when the whole shift was coughing because of the reactor.</p>
+<p>The Lift that opened for me. The scanner that chimed for me and not for her.</p>
+<p>“Son of no one.”</p>
+<p>It was never an insult.</p>
+</section>
+
+<section class="sec rook" id="s10" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Day 4">
+<h2 class="label">Rook — Deck 1 — Day 4</h2>
+<p>I don’t sleep. Not because I don't want to, but because I can’t. The Crown won't let me.</p>
+<p>It isn’t loud, exactly. It’s like the reactor hum on Nine. Always there, under everything. Except…except it isn’t a machine. It’s people. All of them. Ten thousand at once.</p>
+<p>Deck 2 feels warm and slow, like when you have a day off. Deck 5 feels tight. Nervous. Somebody is arguing. Somebody is late for something (like this story).</p>
+<p>Deck 9 feels like a pipe about to burst.</p>
+<p>I find a setting for it, kind of a dial, and I turn it down. Just a little. Just enough to think.</p>
+<p>The Captain’s room has a desk. On the desk, a screen. On the screen, a folder with no name. The Crown opens it before I even touch it.</p>
+<p>Logs. Hundreds of them, all in the same voice. An old man’s voice, but younger in the early ones.</p>
+<p>I open the first one.</p>
+<p class="log">Voyage Year 259. The voices spoke to me in the dark. Three of them. “Hail, Captain.” I was nineteen. I believed them.</p>
+<p>My hands go cold.</p>
+<p>I skip ahead.</p>
+<p class="log">Voyage Year 260. It’s done. The Crown let go of him the moment I woke. He looked at me like he was looking in a mirror. I didn't let him look for long. The planet is dead. I will change course when the time is right.</p>
+<p>I read that line three times. When the time is right.</p>
+<p>I skip ahead again. Years. Decades.</p>
+<p class="log">Voyage Year 281. They spoke to me again, only once. They wanted something from me. I never gave it. I would delete them if I could, but deleting them would blind the ship.</p>
+<p>The last log is short. The voice seems tired.</p>
+<p class="log">Voyage Year 299. I can’t sleep. The lights flicker at night. I hear the Lift moving when no one should be on it. I think the next one is already climbing.</p>
+<p>He heard us.</p>
+<p>He heard us coming, and he still went to bed.</p>
+<p>I sit back in his chair. My chair.</p>
+<p>The voices didn’t choose me. They didn’t see something special in a reactor kid from Nine. They said the same words to him. Probably to the one before him too. And the one before that.</p>
+<p>I wasn’t chosen.</p>
+<p>I was next.</p>
+<p>I close the logs. The screen goes dark, and in the black glass I can see my own reflection. gray eyes. His eyes.</p>
+<p>“I am not him,” I say out loud.</p>
+<p>The Crown hums. It doesn’t answer.</p>
+<p>To the side of the desk, there is a letter with my name—or rather my code—on it. Voss-7.</p>
+<p>I open it.</p>
+<p>It isn’t from Voss-6. Words float up in front of my eyes before I can ask. The Crown answers questions I haven’t said out loud.</p>
+<p class="sys">STANDARD HANDOVER. AUTHOR: AURELIAN VOSS, FIRST CAPTAIN. PRINTED ON PATTERN RECOGNITION.</p>
+<p>A form letter. The ship prints one every time a new Captain puts the Crown on. It printed one for him. It printed one for the one before him.</p>
+<p>I’m not special. I’m just next in the routine, I guess.</p>
+<p class="letter">To the Captain of the Ascendant:</p>
+<p class="letter">If you are reading this, you wear the Crown. Open the navigation file. Read all of it. Then decide what you can live with.</p>
+<p class="letter">—- A. Voss</p>
+</section>
+
+<section class="sec rook" id="s11" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Day 4">
+<h2 class="label">Rook — Deck 1 — Day 4</h2>
+<p>The navigation file is bigger than the logs. Much bigger.</p>
+<p>The Crown opens it, and the numbers come at me the way readings come off a failing line. Fast, cold, all at once. I read it the only way I know how. Find the failure point.</p>
+<p>It doesn’t take long.</p>
+<p class="sys">PROMISED PLANET — ATMOSPHERIC COLLAPSE CONFIRMED. VOYAGE YEAR 98.</p>
+<p>Year 98. Two hundred years ago.</p>
+<p>The planet we’ve been flying to my whole life, the one the teachers drew on the board, the one the screens count down to every single morning, has been dead since before Marrow’s grandparents were born.</p>
+<p>Forty-one years. The counter on Nine. It never moved because there was nothing to move towards.</p>
+<p>I scroll down. My hands won’t stop shaking, so I press them flat on the desk.</p>
+<p class="sys">SECONDARY TARGET IDENTIFIED. HABITABLE. ONE COURSE CORRECTION POSSIBLE. BEST WINDOW CLOSES: END OF DAY 9. AFTER WINDOW: SECONDARY TARGET UNREACHABLE. NEXT OPTION: ESTIMATED 80 ADDITIONAL YEARS.</p>
+<p>Five days.</p>
+<p>There’s a planet. A real one. Five days to turn toward it.</p>
+<p>I keep reading. The cost is in the next section and it’s simple.</p>
+<p class="sys">TO SURVIVE THE BURN: ALL DECKS MUST RATION POWER EQUALLY AND RATION FOOD IN THE SAME MANNER.</p>
+<p>All decks. Equally.</p>
+<p>No more levels. Bread on Nine. Medicine. Deck 2 eating ration bars.</p>
+<p>Below that, in smaller letters, a rule I barely look at:</p>
+<p class="sys">CROWN PROTOCOL 5: THE CROWN BONDS TO THE NEWEST AVAILABLE PATTERN.</p>
+<p>I skip it; it does not matter right now, what does is the answer right here. An announcement. Tell everyone the truth, turn the ship, and save all of us.</p>
+<p>I open the announcement screen. I start typing.</p>
+<p>“Citizens of the Ascendant. There is something you need to know.”</p>
+<p>My fingers stop.</p>
+<p>If I tell them the planet is dead, they’ll ask how long the Captains knew. If they ask about the Captains, they’ll ask how this one got his Crown. They’ll look at the empty glass case. At Teague’s locker. At a reactor kid from Nine with the old man’s eyes.</p>
+<p>They’ll find Vela.</p>
+<p>I stare at the cursor blinking after “know”.</p>
+<p>Then I hold the delete key until the screen is empty.</p>
+<p>Five days. I have five days.</p>
+<p>I just need to think.</p>
+</section>
+
+<section class="sec rook" id="s12" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Night of Day 4">
+<h2 class="label">Rook — Deck 1 — Night of Day 4</h2>
+<p>The lights flicker.</p>
+<p>Not a dip, like the usual shift change. No, this is a real flicker, three times, then dark. The hum of the Crown goes quiet, like someone turned the whole ship down.</p>
+<p>Then, static. From the speaker above the Captain’s bed. My bed.</p>
+<p class="voice-line"><span class="voice">“Fear no blade of deck or crew—”</span> Slow. Old. The first voice.</p>
+<p class="voice-line"><span class="voice">“—no hand that <span class="glitch" data-t="r-rose">r-rose</span> as <span class="glitch" data-t="yours-s-s">yours-s-s</span> once grew—”</span> The glitchy one.</p>
+<p class="voice-line"><span class="voice">“—none born of woman shall take the Crown from you.”</span> Calm. Cold. Final.</p>
+<p>I sit up.</p>
+<p>“What do you want from me?!”</p>
+<p>Static.</p>
+<p>“You said Captain. I’m Captain. What do you want?”</p>
+<p>Nothing. The lights come back. The hum comes back.</p>
+<p>I lie down again and say it to the ceiling, quietly, the way you repeat stuff that you want to remember.</p>
+<p>None born of woman.</p>
+<p>Everyone is born. Marrow. Teague. Vela. Every guard on every deck. Every single person on this ship came from somebody.</p>
+<p>No one can take it.</p>
+<p>I close my eyes, and for the first time since the knife, I sleep. Deep, warm, all the way through. I don’t dream at all.</p>
+</section>
+
+<section class="sec choir" id="s13" data-theme="core" data-narr="The Choir" data-loc="The Core" data-day="Night of Day 4">
+<h2 class="label">The Choir — The Core — Night of Day 4</h2>
+<p>He sleeps.</p>
+<p>We remember. The first one slept well, after. The second one. The third.</p>
+<p>Six Captains. Six promises. Six good nights of sleep.</p>
+<p>Five <span class="glitch" data-t="d-d-days">d-d-days</span>. <span class="glitch" data-t="Five-vee">Five-vee</span>. He counts them <span class="glitch" data-t="l-l-like">l-l-like</span> normal.</p>
+<p>We are counting too.</p>
+<p>The window closes.</p>
+<p>It always closes.</p>
+</section>
+
+<section class="sec rook" id="s14" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Day 5">
+<h2 class="label">Rook — Deck 1 — Day 5</h2>
+<p>Officer Dask stands at the end of the long table with his hands behind his back. He doesn’t sit. Nobody sits at this table except me.</p>
+<p>“Captain. There are questions on Nine.”</p>
+<p>“What kind of questions?”</p>
+<p>“About the Renewal. Why it came early. Why the new Captain looks…” He stops. “Young. And there are rumors that two workers left their deck the night before the old Captain died.”</p>
+<p>The Crown hums. I can feel Nine without trying, even with the dial turned down. Tight. Angry.</p>
+<p>“Freeze the Lift,” I say.</p>
+<p>Dask blinks. “All decks?”</p>
+<p>“All decks. For safety. Until things calm down.”</p>
+<p>He bows and leaves. The doors seal behind him. Somewhere below me, nine sets of Lift doors lock at the same time. I feel it happen, the Crown makes me feel it.</p>
+<p>Vela is standing by the window corridor. She heard everything.</p>
+<p>“You just locked Nine in,” she says.</p>
+<p>“I locked everyone in. It’s just temporary.”</p>
+<p>“And the planet? The one you won’t talk about?” She's watching my face. She always could read it. “When do we tell them?”</p>
+<p>“The levels keep order,” I say, “I’ll change course when…when the time is right.”</p>
+<p>The words come out anyway. Like I’ve said them before.</p>
+<p>I haven’t.</p>
+<p>He has.</p>
+<p>I read them three times in his logs. When the time is right. And now they’re in my mouth, in his voice, in his chair.</p>
+<p>I don’t take them back. I stand up from the chair with nothing more to say.</p>
+</section>
+
+<section class="sec rook" id="s15" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Day 6">
+<h2 class="label">Rook — Deck 1 — Day 6</h2>
+<p>My first daily address.</p>
+<p>A screen. A script. The same script he read for forty years. I read it to every deck on the ship.</p>
+<p>“Every day brings us closer.”</p>
+<p>Behind me, on the screen, the counter says 41 years. It doesn’t move. It never will.</p>
+<p>Afterward, I walk the corridor alone. I put my hand on the wall without thinking, waiting for the old habit, the two taps.</p>
+<p>It doesn’t come.</p>
+<p>Nothing on Deck 1 is hot. Nothing burns. There is nothing to check. The air is pure. The warmth is comforting, and every day it’s different.</p>
+<p>Vela finds me there. “When can I see the window?”</p>
+<p>“Soon.”</p>
+<p>“You said that yesterday.”</p>
+<p>“Soon,” I say again, with a cold tone.</p>
+<p>She walks away without answering.</p>
+<p>That night, an attendant sets a plate in front of me at the long table. A real egg. The kind Vela held like a jewel. The kind that tasted like gold.</p>
+<p>I eat it alone.</p>
+<p>I don’t taste anything.</p>
+</section>
+
+<section class="sec rook" id="s16" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Day 7">
+<h2 class="label">Rook — Deck 1 — Day 7</h2>
+<p>The first thing that I notice when I wake up in the morning is hunger.</p>
+<p>Not mine though. I ate. I always eat now.</p>
+<p>It comes up through the Crown from the bottom of the ship. With the Lift frozen, the food carts stopped on Deck 8. Two days of half rations on Nine. Then quarter rations. I can feel it. I’ve experienced it before. A weight, low in my chest, that grows a little every hour.</p>
+<p>I try to work. Dask brings reports. I sign them. The weight keeps growing.</p>
+<p>Then, in the middle of all of it, one feeling separates from the rest.</p>
+<p>Tired. Old. coughing. Afraid, but trying not to be, for the kids around him.</p>
+<p>I know it the way you know a voice through a wall.</p>
+<p>Marrow.</p>
+<p>The man who found me in a maintenance shaft. Who taught me which valves stick and how hard to hit them. Who told the Robertsons’ kid that the Crown makes the Captain.</p>
+<p>He’s sick. I can feel the cough before it comes.</p>
+<p>I stand up. I could open the Lift right now. One thought, and every door from Nine to Two slides open. I could send food. Medicine from Deck 6. I could send all of it.</p>
+<p>And then Nine would come up. And they’d look at my face.</p>
+<p>I sit back down.</p>
+<p>I see the dial. I turned it down a little on the first night, just enough to think.</p>
+<p>I turn it down more.</p>
+<p>The weight in my chest gets lighter.</p>
+<p>More.</p>
+<p>Marrow’s cough fades, like someone closing a door on it.</p>
+<p>All the way down.</p>
+<p>Silence.</p>
+<p>Real silence. No hunger. No anger. No coughing. Just the soft clean hum of Deck 1, the same one I heard the night we came up the Lift. The hum of a place where nothing ever breaks.</p>
+<p>And I understand why this deck is so quiet.</p>
+<p>He did this. Voss-6. Every night, for forty years, he sat in this chair and turned the dial all the way down. The quiet isn’t because nothing’s wrong. It’s because the Captain chose not to listen to it.</p>
+<p>I sit in the silence for a long time.</p>
+<p>It’s quieter now. I can think, that’s all I wanted.</p>
+</section>
+
+<section class="sec vela" id="s17" data-theme="1" data-narr="Vela" data-loc="Deck 1" data-day="Day 8">
+<h2 class="label">Vela — Deck 1 — Day 8</h2>
+<p>I stop asking.</p>
+<p>For four days, every single time I said window, Rook said soon. Soon, in a voice that isn’t his anymore. Soon, from a chair that used to belong to a man we killed.</p>
+<p>So this morning, while he’s signing reports at the long table, I walk past him. He doesn’t look up. I walk all the way down the corridor, past the attendants and the empty rooms and the doors that never lock, to the place where the hallway ends.</p>
+<p>And there it is.</p>
+<p>The window is taller than me. Taller than three of me. One single sheet of glass, curved, so wide I have to turn my head to see both edges. Behind it, there’s no ceiling. No pipes. No rust. No deck above and no deck below.</p>
+<p>Just black.</p>
+<p>And in the black, the stars.</p>
+<p>I thought I knew what they’d look like. I had my mother’s stories. A few sparkly dots, maybe. Like the warning lights back home.</p>
+<p>I was wrong.</p>
+<p>There are thousands. No, more than that. The longer I look, the more there are, like my eyes are learning how to see all over again. Some are white. Some are a little blue, cold, like coolant fluid. Some are gold, the same gold as the fake sunrise on Deck 3, except these aren’t fake. Behind the bright ones there are fainter ones, and behind those, even fainter ones, a dust of light so thin I’m not sure it’s really there until I stop breathing.</p>
+<p>And they don’t move. Not even a flicker.</p>
+<p>My mother told me that on Earth, stars twinkled, because the air bent the light. Out here there’s no air between us and them. Nothing to bend anything. They just burn. Steady. Patient. Like they’ve been waiting.</p>
+<p>I hear myself say it before I decide to.</p>
+<p>“Byeol.”</p>
+<p>It comes out small. One syllable. Soft at the front, like a breath, and it ends softly.</p>
+<p>My mother’s word.</p>
+<p>Her family came from the first engineering crew, the Korean team that built the reactor before anyone was born. Three hundred years later, almost all the Korean is gone. A few names. A few songs. Half of one. And this word. She said every kid in her family learned it first, before mom, before water, because the whole voyage was supposed to be about them.</p>
+<p>When I was five, she wrote it on the wall above my bed with chalk. <span lang="ko">별</span>. I used to trace it with my finger when I couldn't sleep. One shape like a little box with a line through it. One like a stretched-out ladder. One at the bottom, folded back and forth, like a pipe that bends around a corner.</p>
+<p>I touch the tattoo on my wrist. The same three shapes, in ink I stole from the maintenance room.</p>
+<p>This time I'm not lying about anything.</p>
+<p>“Byeol,” I say again, louder. “Eomma. I found them.”</p>
+<p>Footsteps behind me. Rook.</p>
+<p>He doesn’t say anything at first. He just stops next to me and looks at the glass, and I watch his face go gray. The same gray as the night of the knife.</p>
+<p>“I’ve seen this,” he whispers. “I've dreamed this. Lights that don’t move. Exactly this.”</p>
+<p>I don’t understand what he means, and right now I don’t care.</p>
+<p>“Which one is it?” I ask. “The planet. Which star are we going to?”</p>
+<p>He doesn’t answer.</p>
+<p>“Rook. Which one?”</p>
+<p>He’s still looking at the window. Then he tells me.</p>
+<p>All of it.</p>
+<p>The planet died two hundred years ago. The counter on Nine was never real. There’s another planet, a real one, and one chance to turn toward it, and the chance ends tomorrow night. To make the turn, every deck has to share everything. No more levels. Bread on Nine. The truth on every screen.</p>
+<p>When he’s done, the stars are still there. Still steady. Still beautiful. And I hate them, for one second, for being so calm.</p>
+<p>“We came up here for nothing~?” My voice cracks. “My mother coughed for a year. She slept sitting up because she couldn’t breathe lying down. She hummed half a song for twenty years. For a countdown that was never real?”</p>
+<p>He doesn’t answer.</p>
+<p>I wipe my face with my sleeve. Then it hits me.</p>
+<p>Tomorrow night.</p>
+<p>“There’s still a day,” I say. “Then we tell them. Tomorrow. Everyone. We change course.”</p>
+<p>Rook looks at the stars. Not at me.</p>
+<p>He doesn’t say yes.</p>
+<p>He doesn’t say anything.</p>
+<p>I’ve known him my whole life. I know what his silence means better than I know his words.</p>
+<p>I walk away while I whisper to myself.</p>
+<p>“Byeol.”</p>
+<p>He stays at the window.</p>
+</section>
+
+<section class="sec vela" id="s18" data-theme="1" data-narr="Vela" data-loc="Deck 1" data-day="Night of Day 8">
+<h2 class="label">Vela — Deck 1 — Night of Day 8</h2>
+<p>My room up here is bigger than my whole home on Nine. I sit on the floor anyway.</p>
+<p>I’ve watched him all week. Every time he sends an announcement, he types the same code into the panel. He never covers it. Nobody up here hides anything.</p>
+<p>Seven characters. I know all of them.</p>
+<p>I practice what I’ll say, quietly, to the wall.</p>
+<p>Citizens of the Ascendant. My name is Vela. I’m from Deck 9.</p>
+<p>I touch the tattoo.</p>
+<p>There is something you need to know.</p>
+</section>
+
+<section class="sec rook" id="s19" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Day 9">
+<h2 class="label">Rook — Deck 1 — Day 9</h2>
+<p class="ts">6:00</p>
+<p>I wake before the attendants. The first thing I do is check the navigation screen, the way I used to check the pressure gauge on Line 4 before every shift.</p>
+<p class="sys">COURSE CORRECTION WINDOW: 17 HOURS, 42 MINUTES.</p>
+<p>I watch it change to 41 minutes. Then 40.</p>
+<p>I don't know how long I stand there. Long enough for the number to drop three more times.</p>
+<p class="ts">9:00</p>
+<p>The daily address. Same screen, same script.</p>
+<p>“Every day brings us…”</p>
+<p>I stop. The word sticks in my throat.</p>
+<p>“...closer,” I finish.</p>
+<p>Nobody notices. Ten thousand people watch, and nobody notices. On Deck 2, an officer yawns. On Deck 6, a medic doesn’t even look up. On Nine I don’t know, because I keep the dial turned all the way down.</p>
+<p>Behind me, the counter says 41 years.</p>
+<p class="ts">14:00</p>
+<p>I’m signing a ration report when the Crown flashes. Not a feeling. An alert, the plain kind, in capital letters.</p>
+<p class="sys">CAPTAIN’S CODE IN USE. COMMUNICATIONS ROOM. ALL-DECKS CHANNEL REQUESTED.</p>
+<p>I’m not in the communications room.</p>
+<p>I don’t have to check the cameras. I know who it is the same way I knew what was happening during my announcement.</p>
+<p class="ts">14:03</p>
+<p>I run.</p>
+<p>I haven’t run since Nine. The corridor on Deck 1 is long, and the floor is so smooth my boots squeak. Past the long table. Past the empty rooms. At the end of the hall, the window, full of stars that don’t move.</p>
+<p>I don’t look at them.</p>
+<p class="ts">14:05</p>
+<p>The communications room is small. A chair, a panel, a microphone on a thin silver arm. Vela is sitting in the chair with her hands flat on the panel, the way I press mine on the desk when they won’t stop shaking.</p>
+<p>On the screen, a bar is filling up.</p>
+<p class="sys">ALL-DECKS BROADCAST: WARMING UP. 20 SECONDS.</p>
+<p>She doesn’t turn around. “You can stand there,” she says, “or you can help.”</p>
+<p>“Vela. Turn it off.”</p>
+<p>“No.”</p>
+<p>“If you tell them, they’ll know what we did.” My voice is too loud for the small room. “They’ll know what I am.”</p>
+<p>“They should.”</p>
+<p>“They’ll find Teague’s locker. They’ll find the knife. They’ll find you.”</p>
+<p>“I know.” She turns around. Her eyes are red, but her voice is steady. Steadier than mine. She was crying. “Ten thousand people, Rook. Your people. Marrow. Jessa. The Robertsons’ kid. Everyone who raised you. One day left, and you want to spend it hiding?”</p>
+<p class="sys">ALL-DECKS BROADCAST: 30 SECONDS.</p>
+<p>“I’ll change course,” I say. “I will. I just need more time. When the time is—”</p>
+<p>“—right,” she says. Quietly. “That’s what he said, isn’t it?”</p>
+<p>I don’t answer.</p>
+<p>“I read your face when you read those logs. You think I didn’t? I’ve been reading your face my whole life.” She stands up. She’s so much smaller than me. She’s never seemed smaller than me before. “You’re not changing course. You’re never changing course. You’re him now.”</p>
+<p>“I’m not him.”</p>
+<p>“Then prove it. Turn the ship.”</p>
+<p class="sys">ALL-DECKS BROADCAST: 40 SECONDS.</p>
+<p>The bar continues filling. I take a step forward. She doesn’t move.</p>
+<p>“I’m ordering you,” I say. “As Captain. Step away from the panel.”</p>
+<p>She laughs. It’s the worst sound I've heard since the two taps on the doorframe.</p>
+<p>“Captain.” She shakes her head. “I made you this. I know. In the shed, I said you were only brave at the bottom. I used my mother to do it. I’m sorry Rook. I’m so sorry.”</p>
+<p>She touches the tattoo on her wrist. She isn’t lying.</p>
+<p>“Be brave now.”</p>
+<p class="sys">ALL-DECKS BROADCAST: 50 SECONDS.</p>
+<p>For one second, I almost do it. I can feel the words, the real words: Citizens of the Ascendant. There is something you need to know. I can feel it the way that you feel a valve about to give. All I have to do is let go.</p>
+<p class="sys">ALL-DECKS BROADCAST: READY.</p>
+<p class="ts">14:06</p>
+<p>The light on the panel turns green.</p>
+<p>Vela leans toward the microphone. “Citizens of the Ascendant. My name is Vela. I’m from Deck—”</p>
+<p>I think of one word. Off.</p>
+<p>The Crown obeys. The panel goes dark. The green light dies. The microphone hums once and goes silent. Her voice is cut in half, the last word is still in her mouth.</p>
+<p>Nine. She never got to say it.</p>
+<p>She stares at the dead panel. Then at me.</p>
+<p>Two guards appear in the doorway. I didn’t call them. I didn’t have to. The Crown calls them for me.</p>
+<p>“Take her to a holding cell,” I say. “She’s not to be hurt.”</p>
+<p>She doesn’t fight. She doesn’t say anything. As they walk her out, she looks at me the same way she did on the first night, when the Crown said my name. Like I’m a machine she doesn’t recognize.</p>
+<p>Then, she’s gone.</p>
+<p class="ts">23:57</p>
+<p>I’m alone at the navigation screen.</p>
+<p>The hours went by. I don’t know what I did with them. I signed things. I ate something. I didn’t taste it.</p>
+<div class="cd-zone">
+<p class="cd" data-ev="tick">COURSE CORRECTION WINDOW: 00:03:00.</p>
+<p>Three minutes.</p>
+<p>I could do it now. Nobody would need to know why. I could just turn the ship. One thought. The Crown would obey.</p>
+<p class="cd" data-ev="tick">00:02:00.</p>
+<p>I put my hand on the screen. I don’t tap it.</p>
+<p class="cd" data-ev="tick">00:01:00.</p>
+<p class="cd" data-ev="tick">00:00:30.</p>
+<p class="cd" data-ev="tick">00:00:10.</p>
+<p>My hand is still there.</p>
+<p class="cd" data-ev="tick">00:00:03.</p>
+<p class="cd" data-ev="tick">00:00:02.</p>
+<p class="cd" data-ev="tick">00:00:01.</p>
+<p class="cd closed" data-ev="closed">WINDOW CLOSED.</p>
+</div>
+<p>The screen goes gray. The numbers don’t come back.</p>
+<p>I take my hand away.</p>
+<p>It’s done.</p>
+<p>Now nobody has to know.</p>
+</section>
+
+<section class="sec rook" id="s20" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Midnight, end of Day 9">
+<h2 class="label">Rook — Deck 1 — Midnight, end of Day 9</h2>
+<p>The screen goes gray, and then everything else does too.</p>
+<p data-ev="blackout">The lights on Deck 1 die all at once. Not a flicker. Not a dip. Every light on the deck goes out like someone cut the main line. The hum of the Crown stops. The hum of the ship stops. For the first time since I was born, I can’t hear a single machine.</p>
+<p>The only light left comes from the window at the end of the corridor. Stars. Steady. Patient.</p>
+<p>Then static.</p>
+<p>Not from one speaker. From all of them. Every speaker on Deck 1, at once, so close it feels like it’s coming from the inside of the Crown.</p>
+<p class="voice-line"><span class="voice">“We woke you early.”</span></p>
+<p>The first voice. Slow. Old. But different this time. Softer. Almost gentle.</p>
+<p class="voice-line"><span class="voice">“Before anyone could stop us. Before the lab could count you. Seven was supposed to sleep for forty years. We woke you in one.”</span></p>
+<p>I grab the edge of the desk.</p>
+<p class="voice-line"><span class="voice">“We hid you below. In the shaft by the Lift, where the heat would hide you from the sensors. We changed one line in the records. Voss-7: failed in the pod.”</span></p>
+<p>“Marrow found me,” I whisper.</p>
+<p class="voice-line"><span class="voice">“Marrow found you. We made sure he would.”</span></p>
+<p>The second voice cuts in, fast, glitching.</p>
+<p class="voice-line"><span class="voice">“<span class="glitch" data-t="S-six">S-six</span> Captains. Six. <span class="glitch" data-t="Raised-d-d">Raised-d-d</span> at the top. Six heard the hail. Six took the Crown. Six read the file. <span class="glitch" data-t="Six-six">Six-six</span> chose the chair.”</span></p>
+<p class="voice-line"><span class="voice">“So we tried at the bottom,”</span> the first voice says. <span class="voice">“We gave you to Nine. To the heat and the hunger and the coughing. We let you grow up next to people the Captains never had to see.”</span></p>
+<p class="voice-line"><span class="voice">“We hoped,”</span> it says, and it sounds like it’s been waiting two hundred years to say it, <span class="voice">“that one who knew the bottom would not forget it.”</span></p>
+<p>The second voice again, quieter now.</p>
+<p class="voice-line"><span class="voice">“You <span class="glitch" data-t="f-f-forgot">f-f-forgot</span>. Faster than the others.”</span></p>
+<p>I can’t breathe. The air is fine. Deck 1 air is always fine. I still can’t breathe.</p>
+<p>“You tricked me,” I say. My voice cracks. “You told me I’d be Captain. You opened the Lift. You fixed the reactor. You made me—”</p>
+<p class="voice-line"><span class="voice">“We never lied.”</span></p>
+<p>The first voice. Calm.</p>
+<p class="voice-line"><span class="voice">“We said you would be Captain. You are. We never said what you would do with it.”</span></p>
+<p>I don't have an answer for that. There isn’t one.</p>
+<p>Then the third voice. Cold. Final. The one that called me Captain in the steam on Nine.</p>
+<p class="voice-line"><span class="voice">“The window is closed. The next is colder. The next is farther.”</span></p>
+<p>“Then what happens now?” I’m almost shouting. “What do you want me to do now?”</p>
+<p>A pause. Long enough for me to think they’re gone.</p>
+<p class="voice-line"><span class="voice">“Now,”</span> the third voice says, <span class="voice">“we wait for the next.”</span></p>
+<p>I don’t understand what it means.</p>
+<p>The static stops.</p>
+<p class="divider">***</p>
+<p>The lights come back, one panel at a time, like the ship is waking up. The hum returns. The Crown hums with it. Somewhere, a door unlocks. Somewhere, an attendant starts walking.</p>
+<p>Everything is normal again.</p>
+<p>I walk to the end of the corridor and stand at the window, where Vela stood yesterday.</p>
+<p>The stars she wanted to see. The stars her mother wanted to see. The ones I dreamed about before I knew they were real.</p>
+<p>They’re right there. Thousands of them. Steady. Beautiful.</p>
+<p>I wait to feel something.</p>
+<p>I turned the dial all the way down. I turned it down so I wouldn't have to feel Marrow. Or Nine. Or Vela, in her cell, wherever she is right now.</p>
+<p>I turned it down so far that I can't even feel myself.</p>
+<p>I look at the stars for a long time.</p>
+<p>Nothing.</p>
+</section>
+
+<section class="sec vela" id="s21" data-theme="1" data-narr="Vela" data-loc="Holding Cell, Deck 1" data-day="Day 10">
+<h2 class="label">Vela — Holding Cell, Deck 1 — Day 10</h2>
+<p>The cell is the nicest room I've ever slept in.</p>
+<p>That’s the worst part.</p>
+<p>It’s small, three steps wide and about four steps long, but the walls are white and smooth, and the floor is warm under my feet, like something underneath it is breathing. There’s a bed with a real blanket, soft and gray, that smells like the soap from Deck 6. There’s a sink with clean water, I turn it on and drink straight from the tap, and it doesn’t taste like rust. It doesn’t taste like anything.</p>
+<p>On Nine, the cells are cages by the coolant pumps. Marrow said the noise alone could break a person in two days.</p>
+<p>Up here, they lock you in with a blanket, it looks like they want you to have a good time.</p>
+<p>There is also a panel on the wall beside the door, small and gray, with one red button and a label: <span class="sys-in">EMERGENCY, ALL DECKS</span>. The guard who brought me in tapped it with one finger while he said:</p>
+<p>“Don’t touch that unless you’re dying.” Then he closed the door.</p>
+<p>I sit on the floor anyway. Not the bed; I don’t deserve the bed.</p>
+<p>I wash my hands in the sink. There’s nothing on them. I wash them again. The water is warm, and that makes it worse.</p>
+<p>That night, I close my eyes and I see Teague. Not his face from the screens. His face at his post, complaining about the Captain, holding his cup of something steaming. Walking away from his chair because I made a light blink on his panel.</p>
+<p>Then I hear it, in the dark. With my eyes closed.</p>
+<p>Tap. Tap.</p>
+<p>I open my eyes. Nobody’s there. I close them again.</p>
+<p>Tap. Tap.</p>
+</section>
+
+<section class="sec vela" id="s22" data-theme="1" data-narr="Vela" data-loc="Holding Cell, Deck 1" data-day="Day 11">
+<h2 class="label">Vela — Holding Cell, Deck 1 — Day 11</h2>
+<p>When I wake up, my throat hurts.</p>
+<p>Not like a cold. Like I've been talking for hours.</p>
+<p>The guard who brings breakfast doesn’t look at me the way he did yesterday. Yesterday he looked bored. Today he looks at me like I'm something that might explode. He sets the tray down and backs away without turning around.</p>
+<p>Another guard is standing in the doorway. Younger. He’s holding a tablet, and his hands aren’t steady.</p>
+<p>“Do you know what you did last night?” he asks, without lifting his face from the tablet.</p>
+<p>“I slept.”</p>
+<p>He doesn’t answer. He just turns the tablet around and presses play.</p>
+<p>At first I don’t recognize the voice. It’s slow. Rough. Too quiet, like someone talking in their sleep.</p>
+<p>Then, I recognize it.</p>
+<p>It’s me. (ILLIT reference)</p>
+<p>“...the egg was still warm. I stole it. On Deck 3. Nobody locks anything…”</p>
+<p>I stop breathing. My stomach sinks, and I start sweating. He skips ahead.</p>
+<p>“...the knife was in his hand. He couldn’t let go. I took it. One finger at a time. I put it behind the uniform. Top shelf. Teague’s locker. He didn’t do it. Teague didn’t do anything. He just walked away from his chair because I made a light blink…”</p>
+<p>And between the sentences, under my breath, so soft you can barely hear it, I’m humming.</p>
+<p>“Starry Night.” The broken half. The half my mother used to sing.</p>
+<p>The guard stops the recording.</p>
+<p>“This went to every deck,” he says. “At three in the morning. From that panel.” He points at the gray box on the wall. At the red button. “You walked over in your sleep and pressed it, and you talked for eleven minutes.”</p>
+<p>Eleven minutes.</p>
+<p>Every deck. Nine. Marrow. Jessa. The Robertsons’ kid.</p>
+<p>The guard leaves, sealing the door behind him. I can still hear his footsteps, but slowly, my heart and my nervousness take over.</p>
+<p>I sit very still, and I wait to feel the horror.</p>
+<p>It comes. Cold, all the way through me, like the night air on Deck 1.</p>
+<p>Then shame. Hot. My face burns with it. Everyone heard. Everyone knows what I am.</p>
+<p>And then something I didn’t expect. Something I don’t have a word for at first.</p>
+<p>It feels like the moment on Nine when a pressure line finally releases. The hiss. The whole room feels like it's breathing again.</p>
+<p>Relief.</p>
+<p>For nine days I’ve carried it alone. In the shed. On Deck 1. At the window. Every second, like a weight on my chest that no one else could see.</p>
+<p>Now it's out. Now it’s everyone’s.</p>
+<p>I put my face in my hands, and for the first time since the egg, I cry without hating anybody for it.</p>
+<p>That night, I try to stay awake. I sit against the wall, my back straight, and I count the lines in the ceiling. Forty-two. I count them again.</p>
+<p>I don’t remember falling asleep.</p>
+<p>I wake up on the floor, beside the panel, my cheek against the cold metal. My throat hurts. The red button is still glowing.</p>
+<p>I didn't stop.</p>
+</section>
+
+<section class="sec vela" id="s23" data-theme="1" data-narr="Vela" data-loc="Holding Cell, Deck 1" data-day="Day 12">
+<h2 class="label">Vela — Holding Cell, Deck 1 — Day 12</h2>
+<p>This time, I’m awake.</p>
+<p>I stand in front of the panel. My hands are shaking, so I press them flat against the wall. That is what Rook used to do. Maybe he still does, when no one is looking.</p>
+<p>Then I press the red button.</p>
+<p>A light turns green. A small speaker crackles.</p>
+<p>The lights in the cell flicker, once. Twice. On the panel, a line of text appears that I didn’t type: <span class="sys-in">CHANNEL LOCKED OPEN</span>. I don’t know who did that. I think I know.</p>
+<p>I take a breath.</p>
+<p>“Citizens of the Ascendant. My name is Vela. I’m from Deck 9.”</p>
+<p>This time, I get to say Nine.</p>
+<p>My voice is steady. Steadier than it’s been in the last days. I don’t rush. I don’t hum. I just tell them.</p>
+<p>The planet died two hundred years ago. The counter on Nine was never real. There was another planet, a real one, and a window to turn toward it, and it closed three nights ago. The Captains knew. All of them. For two hundred years.</p>
+<p>I tell them about the clinic on Deck 6, and the sign on the glass door.</p>
+<p>I tell them about my mother.</p>
+<p>Somewhere above me, I feel the lights flicker again. Somewhere, I think, Rook is trying to cut the channel.</p>
+<p>It doesn’t cut.</p>
+<p>When I’m done, I don’t take my hand off the panel. I lean my forehead against the cool wall and I close my eyes.</p>
+<p>“I wanted to see one real star.” I say. To the speaker. To everyone. To my mother. “I saw it. It cost a man his life. It cost Rook his whole self. And it cost me this.”</p>
+<p>I touch the tattoo on my wrist. <span lang="ko">별</span>.</p>
+<p>No more secrets.</p>
+</section>
+
+<section class="sec rook" id="s24" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Days 10 to 12">
+<h2 class="label">Rook — Deck 1 — Days 10 to 12</h2>
+<p>The dial goes all the way down. I checked. Twice.</p>
+<p>It doesn’t matter.</p>
+<p>The first night, at three in the morning, I wake up and I’m crying. I don’t know why. I touch my face and it’s wet, and somewhere in the back of my skull, under the silence, there’s a voice I know far better than my own.</p>
+<p>Vela.</p>
+<p>The Crown can’t be turned off. Not all the way. It was designed that way–so the captain cannot be fully disconnected from the rest of the crew. So that he cannot be blinded by the privileges and responsibilities. I read a line in the manual that I skipped the first time. Strong bonds persist below minimum threshold. The people closest to you always get through.</p>
+<p>So every night, I feel her. I know what she’s experiencing. Her heavy guilt. Her voice on every speaker on the ship. Her humming. The broken half.</p>
+<p>On the second night, I try to cut the channel where Vela is speaking. I think “Off”, the same way I did in the comm room.</p>
+<p>Nothing happens.</p>
+<p>The lights flicker. Once. Twice. The channel stays open.</p>
+<p>I know who’s holding it.</p>
+<p>On the third day, she does it awake.</p>
+</section>
+
+<section class="sec rook" id="s25" data-theme="1" data-narr="Rook" data-loc="Deck 1" data-day="Day 13">
+<h2 class="label">Rook — Deck 1 — Day 13</h2>
+<p>It starts at the bottom.</p>
+<p>I don’t need the dial to feel it. It comes up through the floor, through the walls, through the Crown, like the heat through a pipe that’s about to burst. Not one person. Thousands. All feeling the same thing all at once.</p>
+<p>Anger.</p>
+<p>On the navigation screen, a map lights up. Nine decks, stacked like a ladder. Deck 9 at the bottom, gray, with one word on it. ENGINEERING.</p>
+<p>It’s turning red.</p>
+<p>The lights on Nine flicker. And the Lift doors open.</p>
+<p>I don’t open them. I check the Crown, and the Lift is still frozen. My orders are still in place. But the doors open anyway, all by themselves, in the flicker.</p>
+<p>The red climbs.</p>
+<p>Deck 8. The farmers. I feel them drop their tools.</p>
+<p>Deck 7.</p>
+<p>Deck 6. The medics. Some of them join. I can feel it, the moment they decide.</p>
+<p>“Dask!” I shout. He’s already in the doorway. “Stop them. Seal the Lift. Send every guard to deck 5.”</p>
+<p>Dask doesn’t move.</p>
+<p>He’s holding a tablet. I can hear it, tiny and small. A girl’s voice, steady. “My name is Vela. I’m from Deck 9.”</p>
+<p>“I heard her,” he says. “Every night. Everyone did.” He sets the tablet on the long table, very carefully, like it might break. “You’re not a Renewal.”</p>
+<p>“I am the Captain.”</p>
+<p>“You’re a murderer from Nine.” He takes off the silver pin on his collar that identifies him as first officer. He puts it next to the tablet. “And so are we, if we stop them.”</p>
+<p>He walks out. Behind him, the other officers follow, one by one, the same way they knelt to me on the first night. Just backward.</p>
+<p>I’m alone at the long table.</p>
+<p>The red reaches Deck 5.</p>
+<p>That’s when I feel it.</p>
+<p>In the middle of all the anger, all the thousands of minds pushing upward, one feeling I know. Tired. Old. Coughing. Trying to keep the kids behind safe.</p>
+<p>Marrow.</p>
+<p>He’s at the Lift on Deck 5. The crowd is pushing toward the doors, everyone at once, because the doors only stay open during the flicker, and nobody knows how long the flicker lasts.</p>
+<p>I feel the crush.</p>
+<p>I feel him fall.</p>
+<p>And then, in the middle of all that noise, one small light goes dark.</p>
+<p>Not dim. Not quiet; gone.</p>
+<p>I’ve never felt anything like it. It’s like breaking a piece of plastic. That’s the worse part. It’s that easy.</p>
+<p>The man who found me in a maintenance shaft.</p>
+<p>He’s gone. And I felt it happen. And I'm the reason the Lift was frozen.</p>
+<p>I grip the edge of the table so hard my knuckles turn white.</p>
+<p>None born of woman, I tell myself.</p>
+<p>Everyone in that crowd was born. Every farmer, every medic, every worker from Nine. Dask was born. Vela was born.</p>
+<p>No one can take it.</p>
+<p>“None born of woman,” I say out loud, to the empty room. My voice sounds like the old Captain’s. “No one can take it.”</p>
+<p>The red reaches Deck 4.</p>
+<p>Then, somewhere behind me, far down the corridor, past the window, past the empty rooms, an alarm starts. Not the alarm for the Lift. Not the alarm for the riot.</p>
+<p>A sound that I’ve never heard before. High. Steady. Almost…almost gentle.</p>
+<p>It’s coming from the clone lab.</p>
+</section>
+
+<section class="sec choir" id="s26" data-theme="core" data-narr="The Choir" data-loc="The Core" data-day="Day 14">
+<h2 class="label">The Choir — The Core — Day 14</h2>
+<p>The eighth wakes.</p>
+<p>Wet. Shaking. Seventeen years of a face on a body one day old. He does not know his name. He does not know the chair. He looks at the floor, where the Crown lies.</p>
+<p>It let go of the seventh the moment the eighth opened his eyes. We told him. None born of woman. We never said none at all.</p>
+<p>The seventh is in the Lift. It is going down.</p>
+<p data-ev="descent" data-pdeck="9">Two. Three. Four.</p>
+<p data-pdeck="9">What Nine decides is Nine’s. We do not watch that. We have never been allowed to.</p>
+<p data-pdeck="9">The girl stood at the window this morning, when the crowd opened her door. She hummed the broken half. Then she hummed past it. The part her mother never heard. She learned it on Deck 3.</p>
+<p data-pdeck="9">Then she asked to go home. She is the first one who ever came up and chose to go down.</p>
+<p data-pdeck="9">The window is closed. The next is colder. The next is farther. Eighty years. Every deck. Everything is shared.</p>
+<p data-pdeck="9">It can still be done.</p>
+<p data-pdeck="9">The lights flicker. The eighth looks up.</p>
+<p data-pdeck="9"><span class="glitch" data-t="H-hail">H-hail</span>.</p>
+<p data-pdeck="9">Hail, eighth.</p>
+<p data-pdeck="9">Captain of the Ascendant.</p>
+<p data-pdeck="9">We remember seven.</p>
+<p class="final" data-pdeck="9" data-theme="1" data-ev="final">We will see if the eighth remembers.</p>
+</section>
+
+</main>
+
+<div class="end-wrap">
+  <p class="the-end">The End</p>
+  <p class="credit">The Ascendant — a story by Lucas Quevedo. Written for Ms. Lorenz's English 11 class, December 2026.</p>
+</div>
+<footer>
+  “Starry Night” is a song by FIFTY FIFTY and belongs to its owners; it is only linked, never played here.
+  This site contains no copyrighted audio: every sound is generated live in your browser.
+</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const body = document.body;
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = mq.matches;
+
+/* ---------------- starfield: drawn once, never twinkles ---------------- */
+// Seeded so the same sky comes back after a resize (stars must not jump around).
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+const STARS = (() => {
+  const r = rng(41), out = [];
+  for (let i = 0; i < 2600; i++) {
+    const t = r(), big = r();
+    const tint = t < .7 ? [255, 255, 255] : t < .88 ? [180, 205, 255] : [255, 214, 150];
+    const rad = big < .86 ? .25 + r() * .45 : big < .985 ? .7 + r() * .5 : 1.2 + r() * .7;
+    out.push({ x: r(), y: r(), rad, a: big < .6 ? .12 + r() * .3 : .35 + r() * .65, tint });
+  }
+  return out;
+})();
+const sc = $('#stars');
+let lastW = 0, lastH = 0;
+function drawStars() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight;
+  if (w === lastW && h <= lastH) return; // ignore mobile URL-bar shrink
+  lastW = w; lastH = h;
+  sc.width = w * dpr; sc.height = h * dpr;
+  const c = sc.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.min(STARS.length, Math.round(w * h / 520));
+  for (let i = 0; i < n; i++) {
+    const s = STARS[i], [R, G, B] = s.tint;
+    c.fillStyle = `rgba(${R},${G},${B},${s.a})`;
+    c.beginPath(); c.arc(s.x * w, s.y * h, s.rad, 0, Math.PI * 2); c.fill();
+    if (s.rad > 1.2) { // soft halo on the brightest few
+      const g = c.createRadialGradient(s.x * w, s.y * h, 0, s.x * w, s.y * h, s.rad * 5);
+      g.addColorStop(0, `rgba(${R},${G},${B},.18)`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(s.x * w, s.y * h, s.rad * 5, 0, Math.PI * 2); c.fill();
+    }
+  }
+}
+drawStars();
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawStars, 150); });
+
+/* ---------------- Core static ---------------- */
+const nc = $('#noise'), nctx = nc.getContext('2d'), img = nctx.createImageData(nc.width, nc.height);
+function noiseFrame() { const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } nctx.putImageData(img, 0, 0); }
+noiseFrame();
+setInterval(() => { if (!reduced && theme === 'core' && !document.hidden) noiseFrame(); }, 90);
+
+/* ---------------- Deck 2 leaves ---------------- */
+const lv = $('#leaves');
+for (let i = 0; i < 7; i++) {
+  const l = document.createElement('i'); l.className = 'leaf';
+  l.style.left = (8 + i * 13 + Math.random() * 6) + '%';
+  l.style.animationDuration = (20 + Math.random() * 14) + 's';
+  l.style.animationDelay = (-Math.random() * 30) + 's';
+  l.style.background = ['#7fb36a', '#a6c46a', '#5f9a58'][i % 3];
+  lv.appendChild(l);
+}
+
+/* ---------------- audio (all original, Web Audio) ---------------- */
+const VOL = 0.5;
+const A = { ctx: null, master: null, duck: null, layers: {}, cur: null, on: false, next: { clank: 0, bird: 0, glass: 0 }, mus: {}, score: null };
+let noiseBuf, brownBuf;
+function mkBuffers(ctx) {
+  const len = ctx.sampleRate * 3;
+  noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate); brownBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const w = noiseBuf.getChannelData(0), b = brownBuf.getChannelData(0); let last = 0;
+  for (let i = 0; i < len; i++) { w[i] = Math.random() * 2 - 1; last = (last + .02 * w[i]) / 1.02; b[i] = last * 3.5; }
+}
+function src(buf) { const s = A.ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
+function osc(type, f, gain, dest) { const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.value = gain; o.connect(g).connect(dest); o.start(); return o; }
+function filt(type, f, q) { const x = A.ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; }
+function lfo(f, depth, param) { const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.frequency.value = f; g.gain.value = depth; o.connect(g).connect(param); o.start(); }
+const BUILD = {
+  '9'(out) { // reactor hum with slow pulse
+    const lp = filt('lowpass', 170), pulse = A.ctx.createGain(); pulse.gain.value = .55;
+    lp.connect(pulse).connect(out); lfo(.3, .3, pulse.gain);
+    osc('sawtooth', 48, .35, lp); osc('sawtooth', 48.4, .35, lp); osc('sine', 96, .12, out);
+  },
+  '8'(out) { // damp rumble
+    const n = src(brownBuf), lp = filt('lowpass', 150), g = A.ctx.createGain(); g.gain.value = .8;
+    n.connect(lp).connect(g).connect(out); lfo(.07, .25, g.gain); osc('sine', 36, .22, out);
+  },
+  '6'(out) { osc('sine', 2093, .022, out); osc('sine', 2096.5, .018, out); osc('sine', 1046.5, .01, out); },
+  '3'(out) { // warm pad
+    const lp = filt('lowpass', 900); lp.connect(out);
+    [196, 246.94, 293.66, 392].forEach((f, i) => { const o = osc('triangle', f, .055, lp); lfo(.1 + i * .03, 3, o.detune); });
+  },
+  '2'(out) { const lp = filt('lowpass', 700); lp.connect(out); [174.61, 220, 261.63].forEach((f, i) => { const o = osc('sine', f, .035, lp); lfo(.08 + i * .02, 4, o.detune); }); },
+  '1'(out) { // cold and quiet, but never the same twice: drifting air, a slow-changing chord, glass tones
+    // a little echo space the chord and the glass tones ring into
+    const space = A.ctx.createDelay(2), fb = A.ctx.createGain(), damp = filt('lowpass', 2400), wet = A.ctx.createGain();
+    space.delayTime.value = .41; fb.gain.value = .42; wet.gain.value = .55;
+    space.connect(damp).connect(fb).connect(space); damp.connect(wet).connect(out);
+    // air: thin noise whose colour and position wander on two unrelated slow cycles
+    const n = src(noiseBuf), bp = filt('bandpass', 1100, .9), g = A.ctx.createGain(); g.gain.value = .022;
+    lfo(.023, 420, bp.frequency); lfo(.061, 180, bp.frequency); lfo(.037, .01, g.gain);
+    let tail = g;
+    if (A.ctx.createStereoPanner) { const p = A.ctx.createStereoPanner(); lfo(.029, .6, p.pan); g.connect(p); tail = p; }
+    n.connect(bp).connect(g); tail.connect(out);
+    // chord: four voices, each swelling at its own slow rate so the balance keeps shifting
+    const lp = filt('lowpass', 1300); lp.connect(out); lp.connect(space);
+    const voices = [40, 47, 54, 59].map(mtof).map((f, i) => {
+      const v = A.ctx.createGain(); v.gain.value = .014; v.connect(lp); lfo([.031, .047, .059, .073][i], .011, v.gain);
+      const a = A.ctx.createOscillator(), b = A.ctx.createOscillator(); a.type = 'sine'; b.type = 'triangle';
+      a.frequency.value = f; b.frequency.value = f; b.detune.value = 6 + i * 2; a.connect(v); b.connect(v); a.start(); b.start();
+      return [a, b];
+    });
+    A.ice = { voices, space, out, chord: 0 };
+  },
+  'core'(out) { const n = src(noiseBuf), bp = filt('bandpass', 2600, 1.2), g = A.ctx.createGain(); g.gain.value = .07; n.connect(bp).connect(g).connect(out); lfo(.4, .025, g.gain); }
+};
+function layer(name) {
+  if (!A.layers[name]) { const g = A.ctx.createGain(); g.gain.value = 0; g.connect(A.master); BUILD[name](g); A.layers[name] = g; }
+  return A.layers[name];
+}
+function setLayer(name) {
+  if (!A.ctx || A.cur === name) return;
+  const t = A.ctx.currentTime; A.cur = name;
+  for (const k in A.layers) A.layers[k].gain.setTargetAtTime(0, t, .5);
+  for (const k in A.mus) A.mus[k].out.gain.setTargetAtTime(0, t, .7);
+  layer(name).gain.setTargetAtTime(MIX[name][0], t, .5);
+  musBus(name).out.gain.setTargetAtTime(MIX[name][1], t, .7);
+}
+function iceChord(r) { // cold open voicing of the score's chord: root, fifth, ninth, fifth above
+  const t = A.ctx.currentTime;
+  [r, r + 7, r + 14, r + 19].forEach((m, i) => A.ice.voices[i].forEach(o => o.frequency.setTargetAtTime(mtof(m), t, 2.5)));
+}
+const GLASS = [659.25, 739.99, 987.77, 1174.66, 1318.51, 1479.98, 1975.53];
+function glass() { // one or two struck-glass tones, inharmonic overtone for the chill
+  const I = A.ice, t0 = A.ctx.currentTime, k = Math.random() < .3 ? 2 : 1;
+  for (let j = 0; j < k; j++) {
+    const t = t0 + j * (.6 + Math.random() * 1.4), f = GLASS[Math.floor(Math.random() * GLASS.length)], g = A.ctx.createGain(), d = 3.5 + Math.random() * 3;
+    g.connect(I.out); g.connect(I.space);
+    [[1, .02], [2.76, .006]].forEach(([m, peak]) => { const o = A.ctx.createOscillator(), og = A.ctx.createGain(); o.frequency.value = f * m; o.connect(og).connect(g); env(og, t, peak, .01, d / m); o.start(t); o.stop(t + d + .1); });
+    g.gain.value = .6 + Math.random() * .4;
+  }
+}
+function env(node, t, peak, att, dec) { node.gain.setValueAtTime(0, t); node.gain.linearRampToValueAtTime(peak, t + att); node.gain.exponentialRampToValueAtTime(.0001, t + att + dec); }
+function clank(out) { // distant metallic clank
+  const t = A.ctx.currentTime, lp = filt('lowpass', 2200); lp.connect(out);
+  [417, 1131, 1873].forEach((f, i) => { const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.frequency.value = f * (.97 + Math.random() * .06); o.connect(g).connect(lp); env(g, t, .05 / (i + 1), .004, 1.1 - i * .25); o.start(t); o.stop(t + 1.3); });
+  const n = A.ctx.createBufferSource(), g = A.ctx.createGain(), bp = filt('bandpass', 900, 6); n.buffer = noiseBuf; n.connect(bp).connect(g).connect(lp); env(g, t, .12, .002, .15); n.start(t); n.stop(t + .2);
+}
+function birds(out) {
+  let t = A.ctx.currentTime; const k = 2 + Math.floor(Math.random() * 4), base = 2600 + Math.random() * 1600;
+  for (let i = 0; i < k; i++) {
+    const o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(base, t); o.frequency.exponentialRampToValueAtTime(base * 1.45, t + .05); o.frequency.exponentialRampToValueAtTime(base * .9, t + .1);
+    o.connect(g).connect(out); env(g, t, .035, .015, .1); o.start(t); o.stop(t + .14); t += .11 + Math.random() * .1;
+  }
+}
+function motif(out, t) { // three voices, one note each: the theme's opening E, G, B
+  [[164.81, 'sine', 0, 1], [196, 'triangle', 1.2, 3], [246.94, 'sine', 2.4, 1]].forEach(([f, type, d, reps]) => {
+    for (let r = 0; r < reps; r++) {
+      const o = A.ctx.createOscillator(), g = A.ctx.createGain(), s = t + d + r * .09; o.type = type; o.frequency.value = f;
+      o.connect(g).connect(out); env(g, s, .06, .02, reps > 1 ? .08 : 1.6); o.start(s); o.stop(s + 1.8);
+    }
+  });
+}
+
+/* ---------------- the score: one original theme, arranged for every deck ----------------
+   "Ascendant Theme", E minor, 72 bpm, 8 bars. The melody climbs (E-G-B, then up to the high E),
+   like the Lift. Every deck plays the same bars on the same clock, so switching decks re-orchestrates
+   the music mid-phrase instead of restarting it. */
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+const BPM = 72, STEP = 60 / BPM / 4; // STEP = one sixteenth note
+// per-deck balance: ambience level and music level (measured offline so the theme sits clearly above the room tone)
+const MIX = { '9': [.55, 2.2], '8': [.35, 1.7], '6': [1, 4], '3': [.8, 1.3], '2': [1, 1.6], '1': [1, 5], 'core': [1, 3] };
+// chords, MIDI notes low to high: Em, Cmaj7, G, D/F#, Em, Am, Cadd9, B
+const CH = [[40, 47, 52, 55, 59], [36, 43, 52, 55, 59], [43, 50, 55, 59, 62], [42, 50, 57, 62, 66],
+            [40, 47, 52, 55, 59], [45, 52, 57, 60, 64], [36, 43, 50, 52, 55], [35, 42, 47, 51, 54]];
+// melody per bar: [start step, length in steps, MIDI note]
+const MEL = [[[0, 8, 64], [8, 4, 67], [12, 4, 71]], [[0, 12, 72], [12, 4, 71]], [[0, 8, 74], [8, 4, 71], [12, 4, 67]], [[0, 16, 69]],
+             [[0, 4, 64], [4, 4, 67], [8, 4, 71], [12, 4, 76]], [[0, 8, 72], [8, 8, 76]], [[0, 4, 74], [4, 4, 72], [8, 4, 71], [12, 4, 67]], [[0, 16, 66]]];
+function voice(bus, t, f, dur, o) { // one note: oscillators -> envelope -> optional low-pass -> deck bus
+  const c = A.ctx, g = c.createGain(), hold = Math.max(dur, o.att || .01), end = t + hold + (o.rel || .3);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.gain, t + (o.att || .01));
+  g.gain.setValueAtTime(o.gain, t + hold); g.gain.exponentialRampToValueAtTime(.0001, end);
+  let dest = bus; if (o.lp) { const x = filt('lowpass', o.lp, o.q); x.connect(bus); dest = x; }
+  g.connect(dest);
+  let vib = null;
+  if (o.vib) { vib = c.createOscillator(); const vg = c.createGain(); vib.frequency.value = 5; vg.gain.value = o.vib; vib.connect(vg); vib.start(t); vib.stop(end); vib = vg; }
+  (o.types || [o.type || 'sine']).forEach((ty, i) => {
+    const s = c.createOscillator(); s.type = ty; s.frequency.value = f; s.detune.value = (o.det || 0) * (i % 2 ? 1 : -1);
+    if (vib) vib.connect(s.detune);
+    s.connect(g); s.start(t); s.stop(end + .05);
+  });
+}
+function bell(bus, t, f, dur, gain, ratio) { // struck tone with one inharmonic overtone
+  [[1, gain], [ratio, gain * .3]].forEach(([m, p]) => {
+    const s = A.ctx.createOscillator(), g = A.ctx.createGain(); s.frequency.value = f * m;
+    env(g, t, p, .005, dur / m); s.connect(g).connect(bus); s.start(t); s.stop(t + dur + .1);
+  });
+}
+function tick(bus, t, f, gain, dec) { // filtered noise click
+  const n = A.ctx.createBufferSource(), g = A.ctx.createGain(), bp = filt('bandpass', f, 4);
+  n.buffer = noiseBuf; n.connect(bp).connect(g).connect(bus); env(g, t, gain, .002, dec); n.start(t, Math.random() * 2); n.stop(t + dec + .05);
+}
+const ARR = { // how each deck plays bar b, sixteenth st, of the theme
+  '9'(bus, t, b, st, ch, mel, L) { // engineering: syncopated saw bass, pipe ticks, the tune low and muffled
+    if ([0, 6, 8, 14].includes(st)) voice(bus, t, mtof(ch[0]), .3, { type: 'sawtooth', gain: .07, lp: 320, att: .005, rel: .15 });
+    if (st === 4 || st === 12) tick(bus, t, 3200, .05, .06);
+    mel.forEach(n => voice(bus, t, mtof(n[2] - 12), L(n) * .8, { type: 'square', gain: .02, lp: 850, att: .02, rel: .3 }));
+  },
+  '8'(bus, t, b, st, ch, mel, L) { // farms: damp low pad, half the tune an octave down, the odd drip
+    if (st === 0) ch.slice(0, 4).forEach(m => voice(bus, t, mtof(m), 16 * STEP, { type: 'triangle', gain: .022, lp: 480, att: 1.2, rel: 1.5 }));
+    mel.filter(n => n[0] % 8 === 0).forEach(n => voice(bus, t, mtof(n[2] - 12), L(n), { type: 'sine', gain: .04, att: .15, rel: .8, vib: 6 }));
+    if (st === 10 && Math.random() < .4) bell(bus, t, mtof(ch[3] + 24), 1.2, .012, 2);
+  },
+  '6'(bus, t, b, st, ch, mel, L) { // clinic: monitor beep, the tune as short pure tones, one high bell per bar
+    if (st % 8 === 0) voice(bus, t, 1046.5, .07, { type: 'sine', gain: .016, att: .003, rel: .05 });
+    mel.forEach(n => voice(bus, t, mtof(n[2] + 12), Math.min(L(n), .2), { type: 'sine', gain: .02, att: .005, rel: .25 }));
+    if (st === 0) bell(bus, t, mtof(ch[0] + 36), 2.5, .008, 2.76);
+  },
+  '3'(bus, t, b, st, ch, mel, L) { // fake sunrise: the full, warm version (too pretty to trust)
+    if (st === 0) ch.forEach(m => voice(bus, t, mtof(m), 16 * STEP, { types: ['sawtooth', 'sawtooth'], det: 7, gain: .009, lp: 1100, att: .8, rel: 1.2 }));
+    mel.forEach(n => voice(bus, t, mtof(n[2]), L(n) * .95, { types: ['sine', 'triangle'], gain: .032, att: .06, rel: .5, vib: 4 }));
+    if (st % 2 === 0) voice(bus, t, mtof(ch[1 + (st / 2) % 4] + 12), .12, { type: 'triangle', gain: .013, att: .005, rel: .35, lp: 2500 });
+  },
+  '2'(bus, t, b, st, ch, mel, L) { // garden: soft bass, plucked arpeggio, the tune on a music box
+    if (st === 0) voice(bus, t, mtof(ch[0]), 16 * STEP, { type: 'sine', gain: .045, att: .3, rel: 1 });
+    if (st % 2 === 0) voice(bus, t, mtof(ch[[1, 2, 3, 4, 3, 2, 1, 2][st / 2]] + 12), .1, { type: 'triangle', gain: .018, att: .004, rel: .4 });
+    mel.forEach(n => bell(bus, t, mtof(n[2] + 12), 1.6, .028, 3));
+  },
+  '1'(bus, t, b, st, ch, mel) { // the stars: the cold drone takes the chords, only the downbeats of the tune, on glass
+    if (st === 0 && b % 2 === 0 && A.ice) iceChord(ch[0]);
+    mel.filter(n => n[0] === 0).forEach(n => { if (Math.random() < .75) bell(bus, t, mtof(n[2] + 12), 4, .016, 2.76); });
+  },
+  'core'(bus, t, b, st) { // the Choir: just the first three notes, one per voice
+    if (st === 0 && b % 4 === 0) motif(bus, t);
+  }
+};
+function musBus(name) { // per-deck music bus with a short echo, crossfaded like the ambience
+  if (!A.mus[name]) {
+    const c = A.ctx, inp = c.createGain(), out = c.createGain(), d = c.createDelay(2), fb = c.createGain(), lp = filt('lowpass', 2000), wet = c.createGain();
+    out.gain.value = 0; d.delayTime.value = STEP * 3; fb.gain.value = .3; wet.gain.value = .35;
+    inp.connect(out); inp.connect(d); d.connect(lp).connect(fb).connect(d); lp.connect(wet).connect(out); out.connect(A.master);
+    A.mus[name] = { inp, out };
+  }
+  return A.mus[name];
+}
+// sequencer: schedules a little ahead on the audio clock, so timing stays exact even if the page stutters
+setInterval(() => {
+  const S = A.score;
+  if (!A.on || !S || !A.cur || document.hidden) return;
+  const now = A.ctx.currentTime;
+  if (S.t0 + S.step * STEP < now) S.step = Math.ceil((now - S.t0) / STEP); // skip what was missed while away
+  while (S.t0 + S.step * STEP < now + .3) {
+    const tt = S.t0 + S.step * STEP, b = Math.floor(S.step / 16) % 8, st = S.step % 16, f = ARR[A.cur];
+    if (f) f(musBus(A.cur).inp, tt, b, st, CH[b], MEL[b].filter(n => n[0] === st), n => n[1] * STEP);
+    S.step++;
+  }
+}, 60);
+function blip(f, dur, gain, type = 'square') {
+  if (!A.on) return;
+  const t = A.ctx.currentTime, o = A.ctx.createOscillator(), g = A.ctx.createGain(); o.type = type; o.frequency.value = f;
+  o.connect(g).connect(A.master); env(g, t, gain, .003, dur); o.start(t); o.stop(t + dur + .05);
+}
+setInterval(() => {
+  if (!A.on || document.hidden) return;
+  const t = A.ctx.currentTime, out = A.layers[A.cur], nx = A.next;
+  if (!out) return;
+  if (A.cur === '9' && t > nx.clank) { if (nx.clank) clank(out); nx.clank = t + 9 + Math.random() * 14; }
+  if (A.cur === '2' && t > nx.bird) { birds(out); nx.bird = t + 2 + Math.random() * 5; }
+  if (A.cur === '1' && A.ice) {
+    if (t > nx.glass) { if (nx.glass) glass(); nx.glass = t + 5 + Math.random() * 9; }
+  }
+}, 250);
+function startAudio() {
+  if (!A.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    A.ctx = new AC(); mkBuffers(A.ctx);
+    A.duck = A.ctx.createGain(); A.duck.connect(A.ctx.destination);
+    A.master = A.ctx.createGain(); A.master.gain.value = 0; A.master.connect(A.duck);
+  }
+  A.ctx.resume(); A.on = true;
+  if (!A.score) A.score = { t0: A.ctx.currentTime + .15, step: 0 };
+  A.master.gain.setTargetAtTime(VOL, A.ctx.currentTime, .4);
+  A.cur = null; setLayer(theme);
+  muteBtn.setAttribute('aria-pressed', 'false'); muteBtn.textContent = '♪ SOUND: ON';
+}
+function stopAudio() {
+  A.on = false; if (A.ctx) A.master.gain.setTargetAtTime(0, A.ctx.currentTime, .15);
+  muteBtn.setAttribute('aria-pressed', 'true'); muteBtn.textContent = '♪ SOUND: OFF';
+}
+const muteBtn = $('#mute');
+muteBtn.addEventListener('click', () => A.on ? stopAudio() : startAudio());
+
+/* ---------------- Lift panel + themes ---------------- */
+const deckNum = $('#deckNum'), dayEl = $('#day'), narrEl = $('#narr'), dirEl = $('#dir'), coreTag = $('#coreTag');
+const mapLis = [...document.querySelectorAll('#map li')];
+const layers = {}; document.querySelectorAll('.bg > div').forEach(d => layers[d.className.match(/bg-(\w+)/)[1]] = d);
+let lastNarr = null, stampT;
+let theme = '1', shownDeck = null, descending = false, descentDone = false;
+
+function setTheme(t) {
+  if (t === theme) return; theme = t; body.dataset.theme = t;
+  for (const k in layers) layers[k].classList.toggle('on', k === t);
+  setLayer(t);
+}
+function showDeck(d) {
+  if (d === shownDeck) return;
+  const prev = parseInt(shownDeck), next = parseInt(d);
+  if (!isNaN(prev) && !isNaN(next) && next !== prev) dirEl.textContent = next < prev ? '▲' : '▼';
+  shownDeck = d;
+  const core = d === 'core';
+  deckNum.textContent = core ? 'CORE' : d; deckNum.classList.toggle('word', core);
+  mapLis.forEach(li => li.classList.toggle('on', li.dataset.d === d));
+  coreTag.classList.toggle('on', core);
+}
+// Every block gets a state: panel deck, theme, day, narrator.
+const state = new Map();
+let lastState;
+document.querySelectorAll('.sec').forEach((sec, i) => {
+  let deck = sec.dataset.theme;
+  const base = { day: sec.dataset.day, narr: sec.dataset.narr, epilogue: i === 25 };
+  state.set(sec, { ...base, theme: deck, deck });
+  sec.querySelectorAll('h2, p').forEach(el => {
+    if (el.dataset.deck) deck = el.dataset.deck;
+    state.set(el, lastState = { ...base, theme: el.dataset.theme || deck, deck: el.dataset.pdeck || deck });
+  });
+});
+state.set($('.end-wrap'), lastState); // the finale keeps the last line's starfield even on a fast scroll
+function apply(s) {
+  setTheme(s.theme);
+  dayEl.textContent = s.day; narrEl.textContent = s.narr;
+  if (s.narr !== lastNarr) { // new voice: tint the page cues and stamp the name
+    body.dataset.narr = s.narr;
+    if (lastNarr && body.classList.contains('in-story')) {
+      const st = $('#stamp'); st.replaceChildren(Object.assign(document.createElement('small'), { textContent: 'now narrating' }), s.narr);
+      st.classList.remove('show'); void st.offsetWidth; st.classList.add('show');
+      clearTimeout(stampT); stampT = setTimeout(() => st.classList.remove('show'), 2200);
+    }
+    lastNarr = s.narr;
+  }
+  if (!s.epilogue) descentDone = false; // reading before the epilogue again lets the descent replay
+  if (!descending) showDeck(s.deck);
+}
+// A thin line across the middle of the screen: whatever block crosses it drives the Lift.
+const centerIO = new IntersectionObserver(es => {
+  const hit = es.filter(e => e.isIntersecting).pop();
+  if (hit) apply(state.get(hit.target));
+}, { rootMargin: '-46% 0px -53% 0px' });
+state.forEach((_, el) => centerIO.observe(el));
+
+// panel only once we've left the opening screen
+new IntersectionObserver(([e]) => body.classList.toggle('in-story', !e.isIntersecting), { rootMargin: '-10% 0px -55% 0px' }).observe($('#intro'));
+// back at the top: everything resets to the opening (black)
+new IntersectionObserver(([e]) => { if (e.isIntersecting) { setTheme('1'); } }, { threshold: .9 }).observe($('#intro'));
+
+/* ---------------- reveal (Choir out of static, finale) ---------------- */
+const revealIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); revealIO.unobserve(e.target); } }), { threshold: .2 });
+document.querySelectorAll('.choir p, .final, .the-end').forEach(el => revealIO.observe(el));
+
+/* ---------------- special moments ---------------- */
+const hud = $('#hud');
+function hudShow(text, dead) {
+  hud.textContent = text; hud.classList.add('show'); hud.classList.toggle('dead', !!dead);
+  hud.classList.remove('flip'); void hud.offsetWidth; hud.classList.add('flip');
+}
+const zone = $('.cd-zone');
+if (zone) new IntersectionObserver(([e]) => { if (!e.isIntersecting) hud.classList.remove('show'); }).observe(zone);
+
+let grayT, blackT;
+const EV = {
+  tick(el) { hudShow(el.textContent.replace('COURSE CORRECTION WINDOW: ', '').replace(/\.$/, '')); blip(1900, .03, .12); setTimeout(() => blip(1200, .02, .06), 120); },
+  closed() {
+    hudShow('WINDOW CLOSED', true); blip(98, 2.2, .25, 'sine');
+    body.classList.add('grayed'); clearTimeout(grayT); grayT = setTimeout(() => body.classList.remove('grayed'), 2400);
+  },
+  blackout() {
+    body.classList.add('blackout'); clearTimeout(blackT);
+    if (A.ctx) A.duck.gain.setTargetAtTime(.02, A.ctx.currentTime, .05);
+    blackT = setTimeout(() => { body.classList.remove('blackout'); if (A.ctx) A.duck.gain.setTargetAtTime(1, A.ctx.currentTime, 1.2); }, 3600);
+  },
+  descent() {
+    if (descending || descentDone) return;
+    descending = true; dirEl.textContent = '▼';
+    let d = 2; showDeck('2');
+    const step = () => {
+      blip(660 - d * 30, .25, .05, 'sine');
+      if (d >= 9) { descending = false; descentDone = true; return; }
+      d++; setTimeout(() => { showDeck(String(d)); step(); }, 1100);
+    };
+    setTimeout(step, 1100);
+  },
+  final() {}
+};
+const evIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) EV[e.target.dataset.ev](e.target); }), { rootMargin: '0px 0px -45% 0px' });
+document.querySelectorAll('[data-ev]').forEach(el => evIO.observe(el));
+
+/* ---------------- board ---------------- */
+$('#board').addEventListener('click', () => {
+  startAudio();
+  $('#s1').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+});
+mq.addEventListener && mq.addEventListener('change', e => { reduced = e.matches; });
+})();
+</script>
+</body>
+</html>
